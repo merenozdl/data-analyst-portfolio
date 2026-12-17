@@ -1,4 +1,3 @@
-[English](README.md) | **Türkçe**
 
 # A/B Testi: Yeni sayfa dönüşüm oranını artırdı mı?
 
