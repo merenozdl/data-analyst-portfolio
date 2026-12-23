@@ -7,7 +7,7 @@ Data analysis projects that start from a business question and end with a recomm
 | # | Project | What it covers | Status |
 | --- | --- | --- | --- |
 | 01 | [A/B test: landing page conversion](01-ab-test/README.md) | Two-proportion z-test, confidence interval, power and robustness checks on 290,584 users | Done |
-| 02 | [Olist: customer retention in e-commerce](02-ecommerce-olist/README.md) | PostgreSQL data model, quality checks, cohort analysis and customer segments on 96,203 orders; Python and Power BI to follow | In progress |
+| 02 | [Olist: customer retention in e-commerce](02-ecommerce-olist/README.md) | PostgreSQL data model, quality checks, cohort analysis, customer segments and delivery analysis on 96,203 orders; Power BI dashboard to follow | In progress |
 | 03 | Bank customer churn | Churn prediction and campaign cost-benefit | Planned |
 | 04 | Süper Lig analytics | Data collection, SQL metrics, interactive report | Planned |
 | 05 | Fraud detection | Rule-based detection, precision and recall, alert cost | Planned |

@@ -2,9 +2,11 @@
 
 # Olist: Why don't customers come back?
 
-> **Status: in progress.** Data preparation, cohort and customer segmentation in SQL are done. Delivery and review analysis in Python and the Power BI dashboard are next.
+> **Status: in progress.** The SQL and Python analysis is done. The Power BI dashboard is next.
 
-**Finding so far:** Olist grows almost entirely on new customers. Only **2.13%** of 93,096 customers returned after their first purchase, and no monthly cohort reaches a 1% return rate in any of the following six months.
+**Main finding:** Olist grows almost entirely on new customers; only **2.13%** of 93,096 customers returned after their first purchase. Late delivery ruins reviews, but it is not the main reason: **even customers who gave 4-5 stars return only 2% of the time.**
+
+![Return rate by review score](reviews_return_rate.png)
 
 ## Business questions
 
@@ -23,7 +25,13 @@
 
 **2. The first 90 days matter most.** Among 22,054 customers observed for a full year, 298 returned in the first 90 days, then 171, 136 and 126 in each following 90-day period.
 
-**3. A quarter of customers bring most of the sales.** Recent and dormant high spenders together are 24% of customers and 59% of sales.
+**3. Late delivery ruins reviews.** 62% of late orders get a 1-2 star review, against 9% of on-time orders (95% CI of the difference: 52.0 to 54.4 points). The gap holds within each of the six largest states.
+
+![Bad reviews by delivery delay](late_delivery_reviews.png)
+
+**4. Fixing delivery alone would not bring customers back.** Within 180 days, 1.65% of customers with a bad first review return, against 2.01% of satisfied ones: a small gap of borderline significance (p = 0.041; 0.025 needed after correcting for two tests). If late customers returned as often as on-time ones, about 16 more of 56,192 would come back, moving the rate from 1.95% to 1.97%.
+
+**5. A quarter of customers bring most of the sales.** Recent and dormant high spenders together are 24% of customers and 59% of sales.
 
 | Segment | Customers | Share of customers | Average spend (R$) | Share of sales |
 | --- | --- | --- | --- | --- |
@@ -35,7 +43,15 @@
 
 *Recent: last order within 180 days of 1 September 2018. High spend: top 25% (R$ 154 or more).*
 
-**Recommendation so far:** target recent high spenders within 90 days of their purchase, and measure the effect with an A/B test. This data cannot show whether a campaign would work.
+## Recommendations
+
+1. **Give customers a reason to return.** Target the 8,822 recent high spenders within 90 days of their purchase, and measure the effect with an A/B test.
+2. **Fix late deliveries for the sake of reviews,** not as a retention plan. Start with orders heading for a delay of 4 days or more, where most reviews are 1-2 stars.
+
+## Limits
+
+- This is observational data: it shows relationships, not causes, and cannot tell whether a campaign would work.
+- Purchases outside Olist are not visible, so some "lost" customers may have bought elsewhere.
 
 ## Approach
 
@@ -46,10 +62,10 @@
 | Clean order view | [04](sql/04_temiz_tablo.sql) | Done |
 | Cohort analysis | [05](sql/05_cohort.sql) | Done |
 | Customer segments (RFM) | [06](sql/06_rfm.sql) | Done |
-| Delivery delay, reviews and return rate | Python notebook | Next |
-| Dashboard | Power BI | Planned |
+| Delivery delay, reviews and return rate | [notebook](teslimat_analizi.ipynb) | Done |
+| Dashboard | Power BI | Next |
 
-Decisions and results of each step: [bulgular.md](bulgular.md) (Turkish). SQL comments are also in Turkish.
+Decisions and results of each step: [bulgular.md](bulgular.md) (Turkish). SQL comments and notebook notes are also in Turkish.
 
 **Why not standard RFM scores?** 97% of customers have a single order, so splitting them into five equal groups by frequency gives identical customers different scores. The segments use a returned / not returned flag instead.
 
@@ -59,7 +75,8 @@ Decisions and results of each step: [bulgular.md](bulgular.md) (Turkish). SQL co
 2. Run `sql/01_tablolar.sql` in PostgreSQL.
 3. From the project folder: `psql -d bootcamp -f sql/01b_csv_yukle.sql`
 4. Run files 02 to 06 in order.
+5. `pip install -r requirements.txt`, then run `teslimat_analizi.ipynb`. It asks for your PostgreSQL password.
 
 ## Tools
 
-PostgreSQL (CTEs, window functions, views) · DBeaver · Python and Power BI to follow
+PostgreSQL (CTEs, window functions, views) · DBeaver · Python (pandas, SciPy, statsmodels, matplotlib) · Power BI to follow

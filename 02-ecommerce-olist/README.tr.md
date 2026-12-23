@@ -2,9 +2,11 @@
 
 # Olist: Müşteriler neden geri gelmiyor?
 
-> **Durum: devam ediyor.** Veri hazırlığı, cohort analizi ve müşteri segmentleri SQL ile tamamlandı. Sırada Python ile teslimat ve yorum analizi, sonra Power BI paneli var.
+> **Durum: devam ediyor.** SQL ve Python analizi tamamlandı. Sırada Power BI paneli var.
 
-**Şimdiye kadarki bulgu:** Olist neredeyse tamamen yeni müşteriyle büyüyor. 93.096 müşterinin yalnızca **%2,13'ü** ilk alışverişinden sonra geri gelmiş. Hiçbir aylık grupta, sonraki altı ayın herhangi birinde geri gelme oranı %1'e ulaşmıyor.
+**Ana bulgu:** Olist neredeyse tamamen yeni müşteriyle büyüyor; 93.096 müşterinin yalnızca **%2,13'ü** ilk alışverişinden sonra geri gelmiş. Geç teslimat yorumları çökertiyor, ama asıl neden bu değil: **4-5 yıldız veren müşterilerin de yalnızca %2'si geri geliyor.**
+
+![Yorum puanına göre geri gelme oranı](reviews_return_rate.png)
 
 ## İş soruları
 
@@ -23,7 +25,13 @@
 
 **2. En önemli dönem ilk 90 gün.** Bir yıl boyunca izlenebilen 22.054 müşterinin 298'i ilk 90 günde geri gelmiş; sonraki 90 günlük dönemlerde bu sayı 171, 136 ve 126.
 
-**3. Müşterilerin dörtte biri satışın çoğunu getiriyor.** Yeni ve uyuyan yüksek harcamalı müşteriler birlikte müşterilerin %24'ü, satışların %59'u.
+**3. Geç teslimat yorumları çökertiyor.** Geç gelen siparişlerin %62'si, zamanında gelenlerin %9'u 1-2 yıldız alıyor (farkın %95 güven aralığı 52,0 ile 54,4 puan arasında). Fark en büyük altı eyaletin her birinde sürüyor.
+
+![Gecikmeye göre kötü yorum oranı](late_delivery_reviews.png)
+
+**4. Yalnızca teslimatı düzeltmek müşteriyi geri getirmez.** 180 gün içinde, ilk siparişine kötü yorum yazanların %1,65'i, memnun olanların %2,01'i geri geliyor. Fark küçük ve anlamlılık sınırında (p = 0,041; iki test için düzeltilmiş eşik 0,025). Geç teslim alanlar zamanında alanlar kadar geri gelseydi, 56.192 müşteride yaklaşık 16 kişi daha dönerdi ve oran %1,95'ten %1,97'ye çıkardı.
+
+**5. Müşterilerin dörtte biri satışın çoğunu getiriyor.** Yeni ve uyuyan yüksek harcamalı müşteriler birlikte müşterilerin %24'ü, satışların %59'u.
 
 | Segment | Müşteri | Müşteri payı | Ortalama harcama (R$) | Satış payı |
 | --- | --- | --- | --- | --- |
@@ -35,7 +43,15 @@
 
 *Yeni: son siparişi 1 Eylül 2018'den önceki 180 gün içinde. Yüksek harcama: en üst %25 (154 R$ ve üzeri).*
 
-**Şimdiki öneri:** Yeni ve yüksek harcamalı müşterilere, alışverişlerinden sonraki 90 gün içinde ulaşmak ve etkisini A/B testiyle ölçmek. Bir kampanyanın işe yarayıp yaramayacağını bu veri gösteremez.
+## Öneriler
+
+1. **Müşteriye geri gelmesi için bir neden verin.** Yeni ve yüksek harcamalı 8.822 müşteriye, alışverişlerinden sonraki 90 gün içinde ulaşın ve etkisini A/B testiyle ölçün.
+2. **Geç teslimatı yorum puanı için düzeltin,** müşteri tutma planı olarak değil. 4 gün ve üzeri gecikecek siparişlerden başlayın; bu grupta yorumların çoğu 1-2 yıldız.
+
+## Sınırlar
+
+- Veri gözlemsel: ilişkileri gösterir, nedenselliği kanıtlamaz ve bir kampanyanın işe yarayıp yaramayacağını söyleyemez.
+- Olist dışındaki alışverişler görünmüyor; "kaybedilen" müşterilerin bir kısmı başka yerden almış olabilir.
 
 ## Yaklaşım
 
@@ -46,8 +62,8 @@
 | Temiz sipariş görünümü | [04](sql/04_temiz_tablo.sql) | Tamam |
 | Cohort analizi | [05](sql/05_cohort.sql) | Tamam |
 | Müşteri segmentleri (RFM) | [06](sql/06_rfm.sql) | Tamam |
-| Teslimat gecikmesi, yorumlar ve geri gelme | Python notebook | Sırada |
-| Panel | Power BI | Planlandı |
+| Teslimat gecikmesi, yorumlar ve geri gelme | [notebook](teslimat_analizi.ipynb) | Tamam |
+| Panel | Power BI | Sırada |
 
 Her adımın kararları ve sonuçları: [bulgular.md](bulgular.md).
 
@@ -59,7 +75,8 @@ Her adımın kararları ve sonuçları: [bulgular.md](bulgular.md).
 2. PostgreSQL'de `sql/01_tablolar.sql` dosyasını çalıştırın.
 3. Proje klasöründe: `psql -d bootcamp -f sql/01b_csv_yukle.sql`
 4. 02'den 06'ya kadar olan dosyaları sırayla çalıştırın.
+5. `pip install -r requirements.txt`, ardından `teslimat_analizi.ipynb` dosyasını çalıştırın. PostgreSQL şifrenizi sorar.
 
 ## Araçlar
 
-PostgreSQL (CTE, pencere fonksiyonları, view) · DBeaver · sırada Python ve Power BI
+PostgreSQL (CTE, pencere fonksiyonları, view) · DBeaver · Python (pandas, SciPy, statsmodels, matplotlib) · sırada Power BI

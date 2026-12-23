@@ -48,7 +48,35 @@ Bu kararlar `olist.v_siparis` görünümünde toplandı: 96.203 sipariş, 93.096
 
 **Sınırlar:** Yüksek harcayanlar belirgin biçimde daha sık geri gelmiyor (180 günde %2,08'e karşı %1,90). Kampanyanın etkisi ancak A/B testiyle ölçülebilir.
 
-## 5. Sıradaki sorular
+## 5. Teslimat, yorum ve geri gelme ([notebook](teslimat_analizi.ipynb))
 
-1. Geç teslimat yorum puanını düşürüyor mu?
-2. Kötü deneyim yaşayan müşteri daha mı az geri geliyor?
+**Geç teslimat puanı düşürüyor mu? Evet, çok.**
+
+| Teslimat | Sipariş | Ortalama puan | 1-2 yıldız |
+| --- | --- | --- | --- |
+| Zamanında | 89.182 | 4,29 | %9,3 |
+| 1-3 gün geç | 1.851 | 3,29 | %32,1 |
+| 4-7 gün geç | 1.748 | 2,10 | %67,7 |
+| 8-14 gün geç | 1.446 | 1,67 | %80,2 |
+| 15+ gün geç | 1.333 | 1,72 | %78,3 |
+
+Mann-Whitney U testi p < 0,001. Fark en büyük altı eyaletin hepsinde sürüyor, bölgeyle açıklanmıyor.
+
+**Kötü deneyim müşteriyi kaçırıyor mu? Ana neden bu değil.**
+
+| İlk sipariş | Müşteri | 180 günde geri gelen | Test |
+| --- | --- | --- | --- |
+| Geç / zamanında | 3.928 / 52.264 | %1,58 / %1,97 | p = 0,083 |
+| 1-2 / 4-5 yıldız | 7.446 / 43.441 | %1,65 / %2,01 | p = 0,041 |
+
+- İki test yapıldığı için Bonferroni eşiği 0,025; iki fark da bu eşiği geçmiyor.
+- 180 gün teslim tarihinden sayıldığında sonuç aynı yönde (p = 0,063 ve 0,026).
+- Gecikme tamamen bitseydi yaklaşık 16 müşteri daha geri gelirdi (%1,95 → %1,97).
+
+**Karar:** Teslimatı düzeltmek yorum puanı için değerli, ama müşteri tutma planı olamaz. Memnun müşterinin de geri gelmek için bir nedeni yok; asıl çalışılacak konu bu.
+
+**Neden Mann-Whitney U?** Puan 1-5 arası bir sıralama ve çoğu 5; ortalamaya dayanan t-testi yerine sıralamaya dayanan test seçildi.
+
+## 6. Sırada
+
+Power BI paneli: satış ve müşteri özeti, cohort, segmentler, teslimat ve yorumlar.
