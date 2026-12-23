@@ -1,0 +1,5 @@
+# Ham veri ve şifre GitHub'a gitmez
+data/
+*.csv
+.env
+.ipynb_checkpoints/
