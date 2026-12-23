@@ -1,0 +1,71 @@
+// Olist paneli: DAX ölçüleri
+// Power BI > DAX sorgu görünümü'ne yapıştır, Çalıştır, sonra "Modeli değişikliklerle güncelleştir"
+
+DEFINE
+    /// Toplam ürün satışı (kargo hariç), Brezilya reali
+    MEASURE orders[Total Sales] = SUM ( orders[product_sales] )
+
+    /// Teslim edilmiş sipariş sayısı
+    MEASURE orders[Order Count] = COUNTROWS ( orders )
+
+    /// Sipariş vermiş tekil müşteri sayısı
+    MEASURE orders[Customer Count] = DISTINCTCOUNT ( orders[customer_id] )
+
+    /// Söz verilen tarihten sonra teslim edilen siparişlerin payı
+    MEASURE orders[Late Rate] =
+        DIVIDE ( CALCULATE ( [Order Count], orders[delay_days] > 0 ), [Order Count] )
+
+    /// Ortalama yorum puanı (yorumsuz siparişler hesaba girmez)
+    MEASURE orders[Avg Review] = AVERAGE ( orders[review_score] )
+
+    /// Yorum yazılan siparişler içinde 1-2 yıldız alanların payı
+    MEASURE orders[Bad Review Rate] =
+        DIVIDE (
+            CALCULATE ( COUNT ( orders[review_score] ), orders[review_score] <= 2 ),
+            COUNT ( orders[review_score] )
+        )
+
+    /// İlk siparişinden en az 1 gün sonra yeniden alan müşterilerin payı
+    MEASURE customers[Return Rate] =
+        DIVIDE (
+            CALCULATE ( COUNTROWS ( customers ), customers[returned] = TRUE () ),
+            COUNTROWS ( customers )
+        )
+
+    /// 180 gün içinde geri gelme; yalnızca 180 günü tamamen görülebilen müşteriler
+    MEASURE customers[Return Rate 180d] =
+        DIVIDE (
+            CALCULATE (
+                COUNTROWS ( customers ),
+                customers[observed_180] = TRUE (),
+                customers[returned_180] = TRUE ()
+            ),
+            CALCULATE ( COUNTROWS ( customers ), customers[observed_180] = TRUE () )
+        )
+
+    /// Segmentin bütün müşteriler içindeki payı
+    MEASURE customers[Share of Customers] =
+        DIVIDE (
+            COUNTROWS ( customers ),
+            CALCULATE ( COUNTROWS ( customers ), ALL ( customers ) )
+        )
+
+    /// Segmentin toplam satış içindeki payı
+    MEASURE customers[Share of Sales] =
+        DIVIDE ( [Total Sales], CALCULATE ( [Total Sales], ALL ( customers ) ) )
+
+    /// Cohort ısı haritası: o ay geri gelenler / cohort büyüklüğü
+    MEASURE cohorts[Cohort Return Rate] =
+        DIVIDE ( SUM ( cohorts[returned_customers] ), SUM ( cohorts[cohort_size] ) )
+
+EVALUATE
+    ROW (
+        "Sales", [Total Sales],
+        "Orders", [Order Count],
+        "Customers", [Customer Count],
+        "Late", [Late Rate],
+        "Review", [Avg Review],
+        "Bad review", [Bad Review Rate],
+        "Return", [Return Rate],
+        "Return 180d", [Return Rate 180d]
+    )

@@ -54,7 +54,7 @@ Bu kararlar `olist.v_siparis` görünümünde toplandı: 96.203 sipariş, 93.096
 
 | Teslimat | Sipariş | Ortalama puan | 1-2 yıldız |
 | --- | --- | --- | --- |
-| Zamanında | 89.182 | 4,29 | %9,3 |
+| Zamanında | 89.182 | 4,29 | %9,2 |
 | 1-3 gün geç | 1.851 | 3,29 | %32,1 |
 | 4-7 gün geç | 1.748 | 2,10 | %67,7 |
 | 8-14 gün geç | 1.446 | 1,67 | %80,2 |
@@ -77,6 +77,14 @@ Mann-Whitney U testi p < 0,001. Fark en büyük altı eyaletin hepsinde sürüyo
 
 **Neden Mann-Whitney U?** Puan 1-5 arası bir sıralama ve çoğu 5; ortalamaya dayanan t-testi yerine sıralamaya dayanan test seçildi.
 
-## 6. Sırada
+## 6. Panel ([Power BI](olist_dashboard.pbix))
 
-Power BI paneli: satış ve müşteri özeti, cohort, segmentler, teslimat ve yorumlar.
+Veri modeli yıldız şema ([07](sql/07_powerbi.sql)): ortada siparişler, çevresinde müşteri, takvim ve eyalet tabloları. Ölçüler [olculer.dax](powerbi/olculer.dax) dosyasında.
+
+| Karar | Neden? |
+| --- | --- |
+| Cohort tablosu diğerlerine bağlı değil | Satırları sipariş değil, cohort ve ay özeti; yalnızca ısı haritasını besliyor |
+| Yorum puanı grafiğinde 180 günlük oran | Yalnızca 180 günü tamamen görülebilen müşteriler karşılaştırılıyor |
+| Eyalet grafiğinde en az 1.000 sipariş | Az siparişli eyaletlerde birkaç geç teslimat oranı çok değiştiriyor |
+
+**Panelde öne çıkan yeni bulgu:** Gecikme eşit dağılmıyor. Geç teslimat oranı Kasım 2017'de %12, Şubat 2018'de %14, Mart 2018'de %19. Eyaletlerde en yüksek Ceará (%13,8), Bahia (%12,2) ve Rio de Janeiro (%12,1); São Paulo %4,5. Bu dönemlerde ne olduğunu veri söylemiyor; kargo firması kayıtlarına bakmak gerekir.

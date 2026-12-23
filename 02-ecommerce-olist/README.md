@@ -2,11 +2,11 @@
 
 # Olist: Why don't customers come back?
 
-> **Status: in progress.** The SQL and Python analysis is done. The Power BI dashboard is next.
-
 **Main finding:** Olist grows almost entirely on new customers; only **2.13%** of 93,096 customers returned after their first purchase. Late delivery ruins reviews, but it is not the main reason: **even customers who gave 4-5 stars return only 2% of the time.**
 
-![Return rate by review score](reviews_return_rate.png)
+![Dashboard, page 1: customer retention](dashboard_retention.png)
+
+*Number format follows Turkish settings: %2,13 means 2.13%.*
 
 ## Business questions
 
@@ -25,11 +25,13 @@
 
 **2. The first 90 days matter most.** Among 22,054 customers observed for a full year, 298 returned in the first 90 days, then 171, 136 and 126 in each following 90-day period.
 
-**3. Late delivery ruins reviews.** 62% of late orders get a 1-2 star review, against 9% of on-time orders (95% CI of the difference: 52.0 to 54.4 points). The gap holds within each of the six largest states.
+**3. Late delivery ruins reviews.** 62% of late orders get a 1-2 star review, against 9% of on-time orders (95% CI of the difference: 52.0 to 54.4 points). The gap holds within each of the six largest states. Delays are not spread evenly: the late rate reached 19% in March 2018, and it is 13.8% in Ceará against 4.5% in São Paulo.
 
 ![Bad reviews by delivery delay](late_delivery_reviews.png)
 
 **4. Fixing delivery alone would not bring customers back.** Within 180 days, 1.65% of customers with a bad first review return, against 2.01% of satisfied ones: a small gap of borderline significance (p = 0.041; 0.025 needed after correcting for two tests). If late customers returned as often as on-time ones, about 16 more of 56,192 would come back, moving the rate from 1.95% to 1.97%.
+
+![Return rate by review score](reviews_return_rate.png)
 
 **5. A quarter of customers bring most of the sales.** Recent and dormant high spenders together are 24% of customers and 59% of sales.
 
@@ -48,6 +50,17 @@
 1. **Give customers a reason to return.** Target the 8,822 recent high spenders within 90 days of their purchase, and measure the effect with an A/B test.
 2. **Fix late deliveries for the sake of reviews,** not as a retention plan. Start with orders heading for a delay of 4 days or more, where most reviews are 1-2 stars.
 
+## Dashboard
+
+A two-page Power BI report on a star schema: orders in the centre, linked to customers, calendar and states.
+
+- **Customer retention:** sales, cohorts, customer segments, and return rate by first review
+- **Delivery and reviews:** bad reviews by delay, late rate by month and by state
+
+![Dashboard, page 2: delivery and reviews](dashboard_delivery.png)
+
+Open [olist_dashboard.pbix](olist_dashboard.pbix) in Power BI Desktop; the data is inside the file. That data is derived from the Olist dataset and keeps its CC BY-NC-SA 4.0 licence.
+
 ## Limits
 
 - This is observational data: it shows relationships, not causes, and cannot tell whether a campaign would work.
@@ -55,15 +68,17 @@
 
 ## Approach
 
-| Step | File | Status |
-| --- | --- | --- |
-| Tables and loading | [01](sql/01_tablolar.sql), [01b](sql/01b_csv_yukle.sql), [02](sql/02_yukleme_kontrolu.sql) | Done |
-| Data quality checks | [03](sql/03_veri_kalitesi.sql) | Done |
-| Clean order view | [04](sql/04_temiz_tablo.sql) | Done |
-| Cohort analysis | [05](sql/05_cohort.sql) | Done |
-| Customer segments (RFM) | [06](sql/06_rfm.sql) | Done |
-| Delivery delay, reviews and return rate | [notebook](teslimat_analizi.ipynb) | Done |
-| Dashboard | Power BI | Next |
+| Step | File |
+| --- | --- |
+| Tables and loading | [01](sql/01_tablolar.sql), [01b](sql/01b_csv_yukle.sql), [02](sql/02_yukleme_kontrolu.sql) |
+| Data quality checks | [03](sql/03_veri_kalitesi.sql) |
+| Clean order view | [04](sql/04_temiz_tablo.sql) |
+| Cohort analysis | [05](sql/05_cohort.sql) |
+| Customer segments (RFM) | [06](sql/06_rfm.sql) |
+| Delivery delay, reviews and return rate | [notebook](teslimat_analizi.ipynb) |
+| Star schema for Power BI | [07](sql/07_powerbi.sql) |
+| DAX measures and theme | [olculer.dax](powerbi/olculer.dax), [tema.json](powerbi/tema.json) |
+| Dashboard | [olist_dashboard.pbix](olist_dashboard.pbix) |
 
 Decisions and results of each step: [bulgular.md](bulgular.md) (Turkish). SQL comments and notebook notes are also in Turkish.
 
@@ -74,9 +89,10 @@ Decisions and results of each step: [bulgular.md](bulgular.md) (Turkish). SQL co
 1. Download the dataset from Kaggle into a `data/` folder.
 2. Run `sql/01_tablolar.sql` in PostgreSQL.
 3. From the project folder: `psql -d bootcamp -f sql/01b_csv_yukle.sql`
-4. Run files 02 to 06 in order.
+4. Run files 02 to 07 in order.
 5. `pip install -r requirements.txt`, then run `teslimat_analizi.ipynb`. It asks for your PostgreSQL password.
+6. Open `olist_dashboard.pbix`. To refresh the data, point it to your own PostgreSQL database.
 
 ## Tools
 
-PostgreSQL (CTEs, window functions, views) · DBeaver · Python (pandas, SciPy, statsmodels, matplotlib) · Power BI to follow
+PostgreSQL (CTEs, window functions, views) · DBeaver · Python (pandas, SciPy, statsmodels, matplotlib) · Power BI (star schema, DAX)
