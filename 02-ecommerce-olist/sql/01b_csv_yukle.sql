@@ -1,10 +1,7 @@
--- Olist: CSV'leri tek komutla yükle (DBeaver'daki Import Data yerine kullanılabilir)
--- Proje klasöründe, CSV'ler data/ içindeyken terminalden çalıştır:
---   psql -d bootcamp -f sql/01b_csv_yukle.sql
---
--- Neden bu yol da var? order_reviews dosyasında ters bölü (\) ile biten bir yorum var.
--- DBeaver bu işareti kaçış karakteri sayıp yüklemeyi yarıda kesiyor; \copy sorunsuz okuyor.
--- Sıra önemli: önce bağlanılan tablolar, sonra bağlananlar (yabancı anahtar).
+-- CSV dosyalarının yüklenmesi
+-- \copy tercih edildi: order_reviews içinde ters bölü (\) ile biten bir yorum var ve bu işareti
+-- kaçış karakteri sayan araçlar yüklemeyi yarıda kesiyor.
+-- Yabancı anahtarlar nedeniyle önce bağlanılan, sonra bağlanan tablolar yüklenir.
 
 \copy olist.customers            FROM 'data/olist_customers_dataset.csv'            WITH (FORMAT csv, HEADER, ENCODING 'UTF8')
 \copy olist.sellers              FROM 'data/olist_sellers_dataset.csv'              WITH (FORMAT csv, HEADER, ENCODING 'UTF8')
@@ -15,7 +12,7 @@
 \copy olist.order_payments       FROM 'data/olist_order_payments_dataset.csv'       WITH (FORMAT csv, HEADER, ENCODING 'UTF8')
 \copy olist.order_reviews        FROM 'data/olist_order_reviews_dataset.csv'        WITH (FORMAT csv, HEADER, ENCODING 'UTF8')
 
--- İstatistikleri güncelle; yapılmazsa sonraki sorgular dakikalarca sürebilir
+-- Tablo istatistikleri güncel olmadığında planlayıcı büyük birleştirmelerde yavaş planlar seçebilir
 ANALYZE olist.customers;
 ANALYZE olist.sellers;
 ANALYZE olist.products;

@@ -1,5 +1,4 @@
 // Olist paneli: DAX ölçüleri
-// Power BI > DAX sorgu görünümü'ne yapıştır, Çalıştır, sonra "Modeli değişikliklerle güncelleştir"
 
 DEFINE
     /// Toplam ürün satışı (kargo hariç), Brezilya reali

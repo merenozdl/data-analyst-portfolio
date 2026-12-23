@@ -1,9 +1,7 @@
--- Olist 7. adım: Power BI için yıldız şema
--- Ortada siparişler (orders), çevresinde müşteri, tarih ve eyalet tabloları.
--- Panel İngilizce olacağı için sütun adları da İngilizce.
--- Alt+X ile hepsini çalıştır.
-
--- Ayrı bir şema: Power BI'da listeyi sade tutar
+-- Power BI için yıldız şema
+-- Merkezde siparişler (orders), çevresinde müşteri, takvim ve eyalet tabloları yer alır.
+-- Panel İngilizce olduğu için sütun adları da İngilizcedir.
+-- Raporlama görünümleri, analiz tablolarından ayrı bir şemada tutulur
 CREATE SCHEMA IF NOT EXISTS olist_bi;
 
 -- ------------------------------------------------------------
@@ -25,7 +23,7 @@ SELECT order_id,
             WHEN gecikme_gun <= 3  THEN 2
             WHEN gecikme_gun <= 7  THEN 3
             WHEN gecikme_gun <= 14 THEN 4
-            ELSE 5 END                 AS delay_order,     -- grafikte doğru sıralama için
+            ELSE 5 END                 AS delay_order,     -- grafiklerde gecikme sırasını korur
        puan                            AS review_score
 FROM olist.v_siparis;
 
@@ -61,7 +59,7 @@ SELECT m.musteri_id   AS customer_id,
        CASE WHEN d.ilk_puan <= 2 THEN '1-2 stars'
             WHEN d.ilk_puan = 3  THEN '3 stars'
             WHEN d.ilk_puan >= 4 THEN '4-5 stars' END AS first_review,   -- yorum yoksa NULL
-       d.izlenebilir                              AS observed_180,       -- 180 günü tamamen görülebiliyor mu?
+       d.izlenebilir                              AS observed_180,       -- 180 günü tamamen gözlenebilen müşteri
        d.geri_geldi_180                           AS returned_180
 FROM olist.v_musteri m
 JOIN deneyim d ON d.musteri_id = m.musteri_id;
@@ -91,8 +89,8 @@ SELECT * FROM (VALUES
 ) AS s (state_code, state);
 
 -- ------------------------------------------------------------
--- Cohort özeti: 05_cohort.sql, Sorgu 2'nin alt alta (uzun) hâli
--- Diğer tablolara bağlanmaz, yalnızca ısı haritasını besler
+-- Cohort özeti: 05_cohort.sql içindeki Sorgu 2'nin uzun biçimi
+-- Satırları sipariş düzeyinde olmadığı için diğer tablolara bağlanmaz; yalnızca ısı haritasını besler
 -- ------------------------------------------------------------
 CREATE OR REPLACE VIEW olist_bi.cohorts AS
 WITH aylar AS (
@@ -113,11 +111,11 @@ SELECT TO_CHAR(b.cohort, 'YYYY-MM')  AS cohort,
 FROM buyukluk b
 CROSS JOIN GENERATE_SERIES(1, 6) AS n (ay_no)
 LEFT JOIN aylar a ON a.cohort = b.cohort AND a.ay_no = n.ay_no
-WHERE b.cohort + n.ay_no * INTERVAL '1 month' <= DATE '2018-08-01'   -- yaşanmamış aylar yok
+WHERE b.cohort + n.ay_no * INTERVAL '1 month' <= DATE '2018-08-01'   -- veri dönemi dışındaki aylar alınmaz
 GROUP BY b.cohort, n.ay_no, b.musteri;
 
 -- ------------------------------------------------------------
--- Kontrol: Power BI'da göreceğin satır sayıları
+-- Kontrol: görünümlerin satır sayıları
 -- ------------------------------------------------------------
 SELECT 'orders' AS tablo, COUNT(*) AS satir, 96203 AS beklenen FROM olist_bi.orders
 UNION ALL SELECT 'customers', COUNT(*), 93096 FROM olist_bi.customers

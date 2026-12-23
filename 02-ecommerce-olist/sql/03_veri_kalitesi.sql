@@ -1,9 +1,14 @@
--- Olist 3. adım: veri kalitesi kontrolleri
--- Her sorguyu tek tek, üzerine tıklayıp Ctrl+Enter ile çalıştır.
+-- Veri kalitesi kontrolleri
+-- Sonuçlar ve alınan kararlar: bulgular.md, 2. bölüm
 
 -- ------------------------------------------------------------
--- Kontrol 0: Boş değerler NULL olarak mı yüklendi?
+-- Kontrol 0: Boş değerlerin NULL olarak saklanması
+-- Bazı yükleme araçları boş hücreleri '' olarak kaydeder; ayrı bir kategori gibi sayılmamaları için NULL yapılır
 -- ------------------------------------------------------------
+UPDATE olist.products
+SET product_category_name = NULL
+WHERE product_category_name = '';
+
 SELECT 'yorum başlığı boş' AS kontrol, COUNT(*) AS satir, 87656 AS beklenen
 FROM olist.order_reviews WHERE review_comment_title IS NULL
 UNION ALL
@@ -16,11 +21,9 @@ UNION ALL
 SELECT 'teslim tarihi boş sipariş', COUNT(*), 2965
 FROM olist.orders WHERE order_delivered_customer_date IS NULL;
 
--- Kategori 610 yerine 0 çıkarsa boş metin olarak yüklenmiştir. Düzeltmesi:
--- UPDATE olist.products SET product_category_name = NULL WHERE product_category_name = '';
-
 -- ------------------------------------------------------------
--- Kontrol 1: Hangi aylar analize uygun?
+-- Kontrol 1: Aylık sipariş sayısı
+-- Eksik aylar satış düşüşü izlenimi verdiği için analiz dönemi bu sonuca göre sınırlandı
 -- ------------------------------------------------------------
 SELECT TO_CHAR(order_purchase_timestamp, 'YYYY-MM') AS ay,
        COUNT(*) AS siparis
@@ -29,7 +32,7 @@ GROUP BY 1
 ORDER BY 1;
 
 -- ------------------------------------------------------------
--- Kontrol 2: Siparişlerin durumu ne?
+-- Kontrol 2: Sipariş durumlarının dağılımı
 -- ------------------------------------------------------------
 SELECT order_status,
        COUNT(*) AS siparis,
@@ -39,7 +42,8 @@ GROUP BY order_status
 ORDER BY siparis DESC;
 
 -- ------------------------------------------------------------
--- Kontrol 3: Gerçek müşteri hangi sütunda?
+-- Kontrol 3: Müşteri başına sipariş sayısı
+-- customer_id her siparişte değiştiği için kişi bazında sayım customer_unique_id ile yapılır
 -- ------------------------------------------------------------
 WITH musteri AS (
     SELECT c.customer_unique_id,
@@ -57,7 +61,7 @@ GROUP BY siparis_sayisi
 ORDER BY siparis_sayisi;
 
 -- ------------------------------------------------------------
--- Kontrol 4: Birbiriyle çelişen kayıt var mı?
+-- Kontrol 4: Birbiriyle çelişen durum ve tarih kayıtları
 -- ------------------------------------------------------------
 SELECT COUNT(*) FILTER (WHERE order_status = 'delivered'
                           AND order_delivered_customer_date IS NULL)             AS teslim_ama_tarihi_yok,
@@ -70,8 +74,8 @@ SELECT COUNT(*) FILTER (WHERE order_status = 'delivered'
 FROM olist.orders;
 
 -- ------------------------------------------------------------
--- Kontrol 5: Ürün + kargo tutarı, ödenen tutara eşit mi?
--- Önce her tablo sipariş başına tek satıra indiriliyor, sonra birleştiriliyor.
+-- Kontrol 5: Ürün ve kargo toplamının ödenen tutarla karşılaştırılması
+-- Satır çoğalmasını önlemek için iki tablo da birleştirmeden önce sipariş başına tek satıra indirilir
 -- ------------------------------------------------------------
 WITH kalem AS (
     SELECT order_id, SUM(price + freight_value) AS kalem_tutari
@@ -90,7 +94,7 @@ FROM kalem k
 JOIN odeme o ON o.order_id = k.order_id;
 
 -- ------------------------------------------------------------
--- Kontrol 6: Bir siparişe birden fazla yorum yazılmış mı?
+-- Kontrol 6: Birden fazla yorumu olan siparişler
 -- ------------------------------------------------------------
 WITH yorum AS (
     SELECT order_id, COUNT(*) AS yorum_sayisi

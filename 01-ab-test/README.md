@@ -1,3 +1,5 @@
+**English** | [Türkçe](README.tr.md)
+
 # A/B Test: Did the new landing page increase conversion?
 
 ## Summary
@@ -20,7 +22,7 @@ An e-commerce company tested a redesigned landing page against the current one. 
 
 1. **Hypothesis and metric.** Primary metric: conversion rate. H0: both pages convert equally. H1: conversion rates differ. α = 0.05.
 2. **Data quality checks.**
-   - Removed 3,893 rows (1.3%) where the group and the page did not match, e.g. control users who saw the new page.
+   - Removed 3,893 rows (1.3%) where the group and the page did not match, for example control users who saw the new page.
    - Removed 1 duplicate user, leaving 290,584 unique users.
    - Sample ratio check: groups are balanced (145,274 vs 145,310, chi-square p = 0.95).
 3. **Test.** Two-proportion z-test and a 95% confidence interval for the difference.
@@ -42,8 +44,8 @@ Difference: −0.16 pp · p = 0.19 · 95% CI: −0.39 to +0.08 pp
 
 - **Do not launch the new page.** It does not improve conversion in any period or segment.
 - **Weekend effect (exploratory).** On weekends the new page converts 0.48 pp lower (p = 0.037). After correcting for testing two segments (Bonferroni threshold 0.025), this is not significant. It should be tested separately if weekend-focused changes are planned.
-- **External trend.** Conversion rose in both groups over the four weeks. This shows why a control group is essential: measuring the new page alone would have credited it with an increase it did not cause.
-- **Experiment setup.** 1.3% of traffic saw the wrong page. The assignment system should be checked before the next test.
+- **External trend.** Conversion rose in both groups over the four calendar weeks. Without a control group, this increase would have been wrongly credited to the new page.
+- **Experiment setup.** 1.3% of traffic saw the wrong page. The assignment system should be reviewed before the next test.
 
 ## Tools
 
@@ -52,4 +54,4 @@ Python (pandas, SciPy, statsmodels, matplotlib), Jupyter
 ## How to run
 
 1. Download `ab_data.csv` from the Kaggle link above into a `data/` folder.
-2. Run `ab_test.ipynb`.
+2. Run `ab_test.ipynb`. Notebook notes are in Turkish.

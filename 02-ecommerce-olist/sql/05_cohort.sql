@@ -1,9 +1,8 @@
--- Olist 5. adım: cohort analizi (müşteriler geri geliyor mu, ne zaman?)
--- Cohort = ilk siparişini aynı ayda vermiş müşteriler
+-- Cohort analizi: müşterilerin geri gelme oranı ve zamanı
+-- Cohort = ilk siparişini aynı ayda veren müşteriler
 
 -- ------------------------------------------------------------
--- Sorgu 1: Her siparişe, müşterinin ilk sipariş ayını ekle
--- (yalnızca mantığı görmek için, birden fazla siparişi olan bir müşteri)
+-- Sorgu 1: Cohort hesabının tek bir müşteri üzerinde doğrulanması
 -- ------------------------------------------------------------
 SELECT musteri_id,
        siparis_ayi,
@@ -14,20 +13,20 @@ ORDER BY siparis_zamani;
 
 -- ------------------------------------------------------------
 -- Sorgu 2: Cohort tablosu
--- m0 = ilk sipariş ayı, m1 = bir ay sonrası ... Değerler: o ay geri gelenlerin yüzdesi
+-- m1 = ilk siparişten bir ay sonra; değerler o ay yeniden sipariş verenlerin yüzdesi
 -- ------------------------------------------------------------
-WITH siparisler AS (                    -- 1. adım: ilk sipariş ayı
+WITH siparisler AS (                    -- müşterinin ilk sipariş ayı
     SELECT musteri_id, siparis_ayi,
            MIN(siparis_ayi) OVER (PARTITION BY musteri_id) AS cohort
     FROM olist.v_siparis
 ),
-aylar AS (                              -- 2. adım: ilk siparişten kaç ay sonra?
+aylar AS (                              -- ilk siparişten sonra geçen ay
     SELECT DISTINCT musteri_id, cohort,
            (EXTRACT(YEAR  FROM siparis_ayi) - EXTRACT(YEAR  FROM cohort)) * 12
          + (EXTRACT(MONTH FROM siparis_ayi) - EXTRACT(MONTH FROM cohort)) AS ay_no
     FROM siparisler
 ),
-sayim AS (                              -- 3. adım: satırdan sütuna çevir
+sayim AS (                              -- ayların sütunlara çevrilmesi
     SELECT cohort,
            COUNT(*) FILTER (WHERE ay_no = 0) AS musteri,
            COUNT(*) FILTER (WHERE ay_no = 1) AS a1,
@@ -39,7 +38,7 @@ sayim AS (                              -- 3. adım: satırdan sütuna çevir
     FROM aylar
     GROUP BY cohort
 )
-SELECT cohort, musteri,                 -- 4. adım: yüzde. Henüz yaşanmamış aylar 0 değil, boş
+SELECT cohort, musteri,                 -- veri dönemi dışında kalan aylar 0 değil, NULL
        CASE WHEN cohort + INTERVAL '1 month' <= DATE '2018-08-01' THEN ROUND(100.0 * a1 / musteri, 2) END AS m1,
        CASE WHEN cohort + INTERVAL '2 month' <= DATE '2018-08-01' THEN ROUND(100.0 * a2 / musteri, 2) END AS m2,
        CASE WHEN cohort + INTERVAL '3 month' <= DATE '2018-08-01' THEN ROUND(100.0 * a3 / musteri, 2) END AS m3,
@@ -50,8 +49,9 @@ FROM sayim
 ORDER BY cohort;
 
 -- ------------------------------------------------------------
--- Sorgu 3: Adil karşılaştırma, ilk siparişten sonraki 180 gün
--- Yalnızca 180 günü tamamen gözlenebilen müşteriler (ilk sipariş 4 Mart 2018 ve öncesi)
+-- Sorgu 3: İlk siparişten sonraki 180 günde geri gelme
+-- Eski cohort'ların daha uzun gözlem süresi karşılaştırmayı bozduğu için yalnızca
+-- 180 günü tamamen gözlenebilen müşteriler alınır (ilk sipariş 4 Mart 2018 ve öncesi)
 -- ------------------------------------------------------------
 WITH sirali AS (
     SELECT musteri_id, siparis_zamani,
@@ -71,7 +71,7 @@ GROUP BY 1
 ORDER BY 1;
 
 -- ------------------------------------------------------------
--- Sorgu 4: Geri gelenler ne kadar sürede geliyor?
+-- Sorgu 4: İkinci siparişe kadar geçen süre
 -- ------------------------------------------------------------
 WITH sirali AS (
     SELECT musteri_id, siparis_zamani,
@@ -92,7 +92,8 @@ SELECT COUNT(*) AS geri_gelen_musteri,
 FROM ikinci;
 
 -- ------------------------------------------------------------
--- Sorgu 5: Aynı gün verilen ikinci siparişler gerçekten geri gelme mi?
+-- Sorgu 5: Bir gün dolmadan verilen ikinci siparişler
+-- Saniyeler içinde verilen siparişler yeni bir alışverişe değil, bölünmüş sepete işaret eder
 -- ------------------------------------------------------------
 WITH sirali AS (
     SELECT siparis_zamani,
@@ -109,7 +110,7 @@ WHERE sira = 1
   AND sonraki < siparis_zamani + INTERVAL '1 day';
 
 -- ------------------------------------------------------------
--- Sorgu 6: Gerçek geri gelme oranı (ilk siparişten en az 1 gün sonra)
+-- Sorgu 6: Düzeltilmiş geri gelme oranı (ilk siparişten en az 1 gün sonra)
 -- ------------------------------------------------------------
 WITH siparisler AS (
     SELECT musteri_id, siparis_zamani,
@@ -123,8 +124,8 @@ SELECT COUNT(DISTINCT musteri_id) AS musteri,
 FROM siparisler;
 
 -- ------------------------------------------------------------
--- Sorgu 7: Geri gelme ihtimali en çok hangi dönemde?
--- Yalnızca ilk siparişinden sonra 360 günü tamamen gözlenebilen müşteriler
+-- Sorgu 7: Geri gelmenin 90 günlük dönemlere dağılımı
+-- Yalnızca 360 günü tamamen gözlenebilen müşteriler
 -- ------------------------------------------------------------
 WITH siparisler AS (
     SELECT musteri_id, siparis_zamani,
@@ -150,8 +151,8 @@ FROM musteri
 WHERE ilk_siparis < TIMESTAMP '2018-09-01' - INTERVAL '360 days';
 
 -- ------------------------------------------------------------
--- Sorgu 8: Black Friday (Kasım 2017) müşterileri daha mı az geri geliyor?
--- Sorgu 3'ün ay bazındaki hâli
+-- Sorgu 8: 2017 son çeyreğindeki düşüklüğün Black Friday ile ilişkisi
+-- Etkinin Kasım ayında yoğunlaşıp yoğunlaşmadığını görmek için Sorgu 3 aylara bölünür
 -- ------------------------------------------------------------
 WITH sirali AS (
     SELECT siparis_zamani, siparis_ayi,

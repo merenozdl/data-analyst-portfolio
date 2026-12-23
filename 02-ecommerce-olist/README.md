@@ -2,7 +2,7 @@
 
 # Olist: Why don't customers come back?
 
-**Main finding:** Olist grows almost entirely on new customers; only **2.13%** of 93,096 customers returned after their first purchase. Late delivery ruins reviews, but it is not the main reason: **even customers who gave 4-5 stars return only 2% of the time.**
+**Main finding:** Olist grows almost entirely on new customers; only **2.13%** of 93,096 customers returned after their first purchase. Late delivery sharply lowers review scores, but it does not explain the low return rate: **even among customers who gave 4-5 stars, only 2% returned within 180 days.**
 
 ![Dashboard, page 1: customer retention](dashboard_retention.png)
 
@@ -25,15 +25,15 @@
 
 **2. The first 90 days matter most.** Among 22,054 customers observed for a full year, 298 returned in the first 90 days, then 171, 136 and 126 in each following 90-day period.
 
-**3. Late delivery ruins reviews.** 62% of late orders get a 1-2 star review, against 9% of on-time orders (95% CI of the difference: 52.0 to 54.4 points). The gap holds within each of the six largest states. Delays are not spread evenly: the late rate reached 19% in March 2018, and it is 13.8% in Ceará against 4.5% in São Paulo.
+**3. Late delivery sharply lowers review scores.** 62% of late orders get a 1-2 star review, against 9% of on-time orders (95% CI of the difference: 52.0 to 54.4 points). The gap holds within each of the six largest states. Delays are not spread evenly: the late rate reached 19% in March 2018, and it is 13.8% in Ceará against 4.5% in São Paulo.
 
 ![Bad reviews by delivery delay](late_delivery_reviews.png)
 
-**4. Fixing delivery alone would not bring customers back.** Within 180 days, 1.65% of customers with a bad first review return, against 2.01% of satisfied ones: a small gap of borderline significance (p = 0.041; 0.025 needed after correcting for two tests). If late customers returned as often as on-time ones, about 16 more of 56,192 would come back, moving the rate from 1.95% to 1.97%.
+**4. On-time delivery alone would not materially raise retention.** Within 180 days, 1.65% of customers with a bad first review return, against 2.01% of satisfied ones: a small gap of borderline significance (p = 0.041; 0.025 needed after correcting for two tests). If late customers returned as often as on-time ones, about 16 more of 56,192 would come back, moving the rate from 1.95% to 1.97%.
 
 ![Return rate by review score](reviews_return_rate.png)
 
-**5. A quarter of customers bring most of the sales.** Recent and dormant high spenders together are 24% of customers and 59% of sales.
+**5. A quarter of customers generate most of the sales.** Recent and dormant high spenders together are 24% of customers and 59% of sales.
 
 | Segment | Customers | Share of customers | Average spend (R$) | Share of sales |
 | --- | --- | --- | --- | --- |
@@ -47,8 +47,8 @@
 
 ## Recommendations
 
-1. **Give customers a reason to return.** Target the 8,822 recent high spenders within 90 days of their purchase, and measure the effect with an A/B test.
-2. **Fix late deliveries for the sake of reviews,** not as a retention plan. Start with orders heading for a delay of 4 days or more, where most reviews are 1-2 stars.
+1. **Run a retention campaign for recent high spenders.** Contact the 8,822 customers in this segment within 90 days of their purchase and measure the effect with an A/B test.
+2. **Reduce late deliveries to protect review scores,** and plan this separately from the retention budget. Orders at risk of a delay of 4 days or more should come first, because most of them receive 1-2 stars.
 
 ## Dashboard
 
@@ -80,9 +80,9 @@ Open [olist_dashboard.pbix](olist_dashboard.pbix) in Power BI Desktop; the data 
 | DAX measures and theme | [olculer.dax](powerbi/olculer.dax), [tema.json](powerbi/tema.json) |
 | Dashboard | [olist_dashboard.pbix](olist_dashboard.pbix) |
 
-Decisions and results of each step: [bulgular.md](bulgular.md) (Turkish). SQL comments and notebook notes are also in Turkish.
+Decisions and results of each step: [bulgular.md](bulgular.md) (Turkish). Code comments and notebook notes are also in Turkish.
 
-**Why not standard RFM scores?** 97% of customers have a single order, so splitting them into five equal groups by frequency gives identical customers different scores. The segments use a returned / not returned flag instead.
+**Segmentation method.** Standard RFM scoring was tested and rejected: 97% of customers have a single order, so splitting them into five equal groups by frequency gives identical customers different scores. The segments use a returned / not returned flag instead.
 
 ## How to run
 

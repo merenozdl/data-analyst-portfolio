@@ -1,5 +1,5 @@
--- Olist 4. adım: kalite kararlarını tek yerde toplayan temiz görünüm (view)
--- Bir satır = teslim edilmiş bir sipariş
+-- Temiz sipariş görünümü: bir satır = teslim edilmiş bir sipariş
+-- Veri kalitesi kararları burada toplanır; bütün analizler aynı tanımları kullanır
 
 CREATE OR REPLACE VIEW olist.v_siparis AS
 WITH kalem AS (                       -- sipariş başına tek satır: ürün ve kargo tutarı
@@ -10,7 +10,7 @@ WITH kalem AS (                       -- sipariş başına tek satır: ürün ve
     FROM olist.order_items
     GROUP BY order_id
 ),
-yorum AS (                            -- sipariş başına en son yorum = 1 numara
+yorum AS (                            -- en son yorum 1 numarayı alır
     SELECT order_id, review_score,
            ROW_NUMBER() OVER (PARTITION BY order_id
                               ORDER BY review_answer_timestamp DESC, review_id) AS sira
@@ -38,7 +38,7 @@ WHERE o.order_status = 'delivered'
   AND o.order_purchase_timestamp >= '2017-01-01'
   AND o.order_purchase_timestamp <  '2018-09-01';
 
--- Kontrol: satır sayısı ile tekil sipariş sayısı eşit olmalı (satır çoğalmadı)
+-- Satır sayısının tekil sipariş sayısına eşit olması, birleştirmenin satır çoğaltmadığını gösterir
 SELECT COUNT(*)                   AS satir,
        COUNT(DISTINCT order_id)   AS siparis,
        COUNT(DISTINCT musteri_id) AS musteri,

@@ -1,15 +1,12 @@
--- Olist: e-ticarette müşteri tutma analizi
--- 1. adım: şema ve tablolar
--- DBeaver'da bootcamp veritabanına bağlıyken Alt+X ile bütün script'i çalıştır
+-- Olist veri modeli: şema ve tablolar
 
 CREATE SCHEMA IF NOT EXISTS olist;
 
--- Müşteri kaydı. DİKKAT: customer_id her siparişte değişir,
--- gerçek kişiyi customer_unique_id gösterir.
+-- customer_id her siparişte yeniden üretilir; gerçek kişiyi customer_unique_id gösterir
 CREATE TABLE olist.customers (
     customer_id              CHAR(32)     PRIMARY KEY,
     customer_unique_id       CHAR(32)     NOT NULL,
-    customer_zip_code_prefix VARCHAR(5)   NOT NULL,   -- baştaki 0 kaybolmasın diye metin
+    customer_zip_code_prefix VARCHAR(5)   NOT NULL,   -- baştaki sıfırların korunması için metin
     customer_city            VARCHAR(100) NOT NULL,
     customer_state           CHAR(2)      NOT NULL
 );
@@ -21,7 +18,7 @@ CREATE TABLE olist.sellers (
     seller_state           CHAR(2)      NOT NULL
 );
 
--- "lenght" yazım hatası veri setinin kendisinde var; CSV başlığıyla eşleşsin diye korundu
+-- "lenght" yazımı kaynak dosyadan geliyor; CSV başlığıyla eşleşmesi için korundu
 CREATE TABLE olist.products (
     product_id                 CHAR(32) PRIMARY KEY,
     product_category_name      VARCHAR(100),          -- bazı ürünlerde boş
@@ -71,7 +68,7 @@ CREATE TABLE olist.order_payments (
     PRIMARY KEY (order_id, payment_sequential)
 );
 
--- review_id tekrar edebiliyor, bu yüzden anahtar iki sütundan oluşuyor
+-- review_id birden fazla siparişte geçebildiği için birincil anahtar iki sütunludur
 CREATE TABLE olist.order_reviews (
     review_id               CHAR(32)  NOT NULL,
     order_id                CHAR(32)  NOT NULL REFERENCES olist.orders (order_id),

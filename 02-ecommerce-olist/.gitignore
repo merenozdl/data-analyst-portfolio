@@ -1,4 +1,4 @@
-# Ham veri ve şifre GitHub'a gitmez
+# Ham veri ve bağlantı bilgileri depoya eklenmez
 data/
 *.csv
 .env

@@ -1,9 +1,10 @@
+[English](README.md) | **Türkçe**
 
 # A/B Testi: Yeni sayfa dönüşüm oranını artırdı mı?
 
 ## Özet
 
-**Öneri: yeni sayfa yayına alınmamalı.** 290.584 kullanıcıyla yapılan 22 günlük testte yeni sayfa dönüşüm oranını artırmadı (%11,88'e karşı %12,04, p = 0,19). Fark için %95 güven aralığı −0,39 ile +0,08 puan arasında. Yani en iyimser senaryoda bile kazanç 0,1 puanın altında.
+**Öneri: yeni sayfa yayına alınmamalı.** 290.584 kullanıcıyla yapılan 22 günlük testte yeni sayfa dönüşüm oranını artırmadı (%11,88'e karşı %12,04, p = 0,19). Fark için %95 güven aralığı −0,39 ile +0,08 puan arasında. En iyimser senaryoda bile kazanç 0,1 puanın altında kalıyor.
 
 ![Haftalık dönüşüm oranı](weekly_conversion.png)
 
@@ -26,7 +27,7 @@ Bir e-ticaret şirketi yeniden tasarlanan bir açılış sayfasını mevcut sayf
    - Grup dengesi kontrolü: gruplar dengeli (145.274'e karşı 145.310, ki-kare p = 0,95).
 3. **Test.** İki oran z-testi ve fark için %95 güven aralığı.
 4. **Sağlamlık kontrolleri.**
-   - Güç analizi: 1 puanlık bir artış ≈ 1,00 güçle yakalanırdı. Yani fark bulunamaması örneklemin küçüklüğünden kaynaklanmıyor.
+   - Güç analizi: 1 puanlık bir artış ≈ 1,00 güçle yakalanırdı. Fark bulunamaması örneklemin küçüklüğünden kaynaklanmıyor.
    - Haftalık kırılım: fark her hafta −0,15 ile −0,16 puan arasında sabit, yenilik etkisi yok.
    - Hafta içi / hafta sonu kırılımı.
 
@@ -43,14 +44,14 @@ Fark: −0,16 puan · p = 0,19 · %95 güven aralığı: −0,39 ile +0,08 puan
 
 - **Yeni sayfa yayına alınmamalı.** Hiçbir dönemde ya da segmentte dönüşümü artırmıyor.
 - **Hafta sonu etkisi (keşifsel).** Hafta sonları yeni sayfanın dönüşümü 0,48 puan daha düşük (p = 0,037). İki segment test edildiği için yapılan düzeltmeden sonra (Bonferroni eşiği 0,025) bu fark anlamlı değil. Hafta sonuna yönelik bir değişiklik planlanırsa ayrıca test edilmeli.
-- **Dış etken.** Dört hafta boyunca dönüşüm iki grupta da arttı. Bu, kontrol grubunun neden şart olduğunu gösteriyor: yalnızca yeni sayfa ölçülseydi, ona ait olmayan bir artış ona mal edilecekti.
-- **Deney kurulumu.** Trafiğin %1,3'ü yanlış sayfayı gördü. Bir sonraki testten önce kullanıcı atama sistemi kontrol edilmeli.
+- **Dış etken.** Dört takvim haftası boyunca dönüşüm iki grupta da arttı. Kontrol grubu olmasaydı bu artış yanlışlıkla yeni sayfaya bağlanacaktı.
+- **Deney kurulumu.** Trafiğin %1,3'ü yanlış sayfayı gördü. Bir sonraki testten önce kullanıcı atama sistemi gözden geçirilmeli.
 
 ## Araçlar
 
 Python (pandas, SciPy, statsmodels, matplotlib), Jupyter
 
-## Çalıştırma
+## Nasıl çalıştırılır?
 
-1. Yukarıdaki Kaggle bağlantısından `ab_data.csv` dosyasını indirip bir `data/` klasörüne koy.
-2. `ab_test.ipynb` dosyasını çalıştır.
+1. Yukarıdaki Kaggle bağlantısından `ab_data.csv` dosyasını indirip `data/` klasörüne yerleştirin.
+2. `ab_test.ipynb` dosyasını çalıştırın.

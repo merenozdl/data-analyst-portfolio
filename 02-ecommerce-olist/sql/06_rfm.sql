@@ -1,11 +1,9 @@
--- Olist 6. adım: RFM ile müşteri segmentleri
--- R (Recency)   : en son ne zaman aldı?
--- F (Frequency) : kaç kez aldı?
--- M (Monetary)  : ne kadar harcadı?
+-- RFM yaklaşımıyla müşteri segmentleri
+-- R (Recency): son siparişten geçen süre · F (Frequency): sipariş sıklığı · M (Monetary): toplam harcama
 
 -- ------------------------------------------------------------
--- Sorgu 1: Ders kitabı yöntemi (NTILE) burada neden işe yaramıyor?
--- Müşterileri sipariş sayısına göre 5 eşit gruba böl, her grupta kaç sipariş var bak
+-- Sorgu 1: Standart RFM puanlamasının (NTILE) veriye uygunluğu
+-- Müşterilerin %97'sinin tek siparişi olduğu için aynı davranan müşteriler farklı puan alıyor
 -- ------------------------------------------------------------
 WITH musteri AS (
     SELECT musteri_id, COUNT(*) AS siparis_sayisi
@@ -26,8 +24,8 @@ GROUP BY f_puani
 ORDER BY f_puani;
 
 -- ------------------------------------------------------------
--- 2: Bu veriye uygun segmentler (view olarak kaydediliyor)
--- F yerine "gerçekten geri geldi mi?", R için 180 gün, M için üst %25 sınırı
+-- Sorgu 2: Veriye uyarlanmış segmentler
+-- F için geri gelme bilgisi, R için 180 gün, M için üst %25 sınırı kullanılır
 -- ------------------------------------------------------------
 CREATE OR REPLACE VIEW olist.v_musteri AS
 WITH siparisler AS (
@@ -73,8 +71,9 @@ GROUP BY segment
 ORDER BY segment;
 
 -- ------------------------------------------------------------
--- Sorgu 4: İlk alışverişinde çok harcayan daha sık mı geri geliyor?
--- Yalnızca 180 günü tamamen gözlenebilen müşteriler
+-- Sorgu 4: İlk alışveriş tutarına göre geri gelme oranı
+-- Toplam harcama geri gelenlerde zaten yüksek olacağı için yalnızca ilk alışverişin tutarı kullanılır;
+-- 180 günü tamamen gözlenebilen müşteriler alınır
 -- ------------------------------------------------------------
 WITH siparisler AS (
     SELECT musteri_id, siparis_zamani, urun_tutari,

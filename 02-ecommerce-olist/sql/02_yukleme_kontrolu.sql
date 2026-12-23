@@ -1,4 +1,4 @@
--- 2. adım: CSV'ler eksiksiz yüklendi mi? "durum" sütununda hepsi TAMAM olmalı.
+-- Yükleme kontrolü: satır sayıları kaynak dosyalarla karşılaştırılır
 WITH sayim AS (
     SELECT 'customers' AS tablo, COUNT(*) AS satir, 99441 AS beklenen FROM olist.customers
     UNION ALL SELECT 'sellers',              COUNT(*), 3095   FROM olist.sellers
@@ -13,7 +13,8 @@ SELECT tablo, satir, beklenen,
        CASE WHEN satir = beklenen THEN 'TAMAM' ELSE 'EKSİK/FAZLA' END AS durum
 FROM sayim;
 
--- Tutarlar da tutuyor mu? (Kaggle sürümünün toplamları)
+-- Satır sayısı doğru olsa bile değerler hatalı okunmuş olabilir; bu yüzden tutar toplamları da
+-- veri setinin Kaggle sürümüyle karşılaştırılır
 SELECT 'ürün tutarı' AS kontrol, SUM(price) AS satir_toplami, 13591643.70 AS beklenen FROM olist.order_items
 UNION ALL
 SELECT 'kargo tutarı', SUM(freight_value), 2251909.54 FROM olist.order_items

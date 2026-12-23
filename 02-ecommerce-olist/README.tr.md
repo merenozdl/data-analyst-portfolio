@@ -2,7 +2,7 @@
 
 # Olist: Müşteriler neden geri gelmiyor?
 
-**Ana bulgu:** Olist neredeyse tamamen yeni müşteriyle büyüyor; 93.096 müşterinin yalnızca **%2,13'ü** ilk alışverişinden sonra geri gelmiş. Geç teslimat yorumları çökertiyor, ama asıl neden bu değil: **4-5 yıldız veren müşterilerin de yalnızca %2'si geri geliyor.**
+**Ana bulgu:** Olist neredeyse tamamen yeni müşteriyle büyüyor; 93.096 müşterinin yalnızca **%2,13'ü** ilk alışverişinden sonra geri gelmiş. Geç teslimat yorum puanlarını belirgin biçimde düşürüyor, ancak düşük geri gelme oranını açıklamıyor: **4-5 yıldız veren müşterilerin de yalnızca %2'si 180 gün içinde geri geliyor.**
 
 ![Panel, 1. sayfa: müşterilerin geri gelmesi](dashboard_retention.png)
 
@@ -13,25 +13,25 @@
 
 ## Veri
 
-- Kaynak: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (Kaggle, CC BY-NC-SA 4.0). Ham veri bu repoda yok.
+- Kaynak: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (Kaggle, CC BY-NC-SA 4.0). Ham veri bu depoda yer almıyor.
 - Gerçek ve anonim siparişler; 9 tablonun 8'i kullanıldı, merkezde `orders` tablosu var.
 - Analiz kapsamı: Ocak 2017 – Ağustos 2018 arasında teslim edilmiş 96.203 sipariş, 13,18 milyon R$ ürün satışı. Bu aralığın dışındaki aylar eksik.
 
 ## Ana bulgular
 
-**1. Bilinen %3'lük oran gerçeği olduğundan iyi gösteriyor.** Müşterilerin %3,00'ünün birden fazla siparişi var. Ama 850'si ikinci siparişini bir gün dolmadan vermiş; 711'i ilk beş dakikada, ortanca fark bir saniye. Bunlar ikiye bölünmüş tek sepet gibi görünüyor. En az bir gün sonraki alışverişler sayılınca oran %2,13'e iniyor.
+**1. Yaygın olarak kullanılan %3'lük oran gerçeğin üzerinde.** Müşterilerin %3,00'ünün birden fazla siparişi var. Ancak bu müşterilerin 850'si ikinci siparişini bir gün dolmadan, 711'i ilk beş dakika içinde vermiş; ortanca fark bir saniye. Bu siparişler ikiye bölünmüş tek bir sepete işaret ediyor. Yalnızca en az bir gün sonraki alışverişler sayıldığında oran %2,13'e iniyor.
 
 **2. En önemli dönem ilk 90 gün.** Bir yıl boyunca izlenebilen 22.054 müşterinin 298'i ilk 90 günde geri gelmiş; sonraki 90 günlük dönemlerde bu sayı 171, 136 ve 126.
 
-**3. Geç teslimat yorumları çökertiyor.** Geç gelen siparişlerin %62'si, zamanında gelenlerin %9'u 1-2 yıldız alıyor (farkın %95 güven aralığı 52,0 ile 54,4 puan arasında). Fark en büyük altı eyaletin her birinde sürüyor. Gecikme eşit dağılmıyor: geç teslimat oranı Mart 2018'de %19'a çıkmış; Ceará'da %13,8, São Paulo'da %4,5.
+**3. Geç teslimat yorum puanlarını belirgin biçimde düşürüyor.** Geç gelen siparişlerin %62'si, zamanında gelenlerin %9'u 1-2 yıldız alıyor (farkın %95 güven aralığı 52,0 ile 54,4 puan arasında). Fark en büyük altı eyaletin her birinde sürüyor. Gecikme eşit dağılmıyor: geç teslimat oranı Mart 2018'de %19'a çıkmış; Ceará'da %13,8, São Paulo'da %4,5.
 
 ![Gecikmeye göre kötü yorum oranı](late_delivery_reviews.png)
 
-**4. Yalnızca teslimatı düzeltmek müşteriyi geri getirmez.** 180 gün içinde, ilk siparişine kötü yorum yazanların %1,65'i, memnun olanların %2,01'i geri geliyor. Fark küçük ve anlamlılık sınırında (p = 0,041; iki test için düzeltilmiş eşik 0,025). Geç teslim alanlar zamanında alanlar kadar geri gelseydi, 56.192 müşteride yaklaşık 16 kişi daha dönerdi ve oran %1,95'ten %1,97'ye çıkardı.
+**4. Teslimatın düzeltilmesi tek başına geri gelme oranını belirgin biçimde artırmaz.** 180 gün içinde, ilk siparişine kötü yorum yazanların %1,65'i, memnun olanların %2,01'i geri geliyor. Fark küçük ve anlamlılık sınırında (p = 0,041; iki test için düzeltilmiş eşik 0,025). Siparişini geç teslim alanlar, zamanında alanlar kadar geri gelseydi 56.192 müşteride yaklaşık 16 kişi daha dönerdi ve oran %1,95'ten %1,97'ye çıkardı.
 
 ![Yorum puanına göre geri gelme oranı](reviews_return_rate.png)
 
-**5. Müşterilerin dörtte biri satışın çoğunu getiriyor.** Yeni ve uyuyan yüksek harcamalı müşteriler birlikte müşterilerin %24'ü, satışların %59'u.
+**5. Satışların çoğu müşterilerin dörtte birinden geliyor.** Yeni ve uyuyan yüksek harcamalı müşteriler birlikte müşterilerin %24'ü, satışların %59'u.
 
 | Segment | Müşteri | Müşteri payı | Ortalama harcama (R$) | Satış payı |
 | --- | --- | --- | --- | --- |
@@ -45,8 +45,8 @@
 
 ## Öneriler
 
-1. **Müşteriye geri gelmesi için bir neden verin.** Yeni ve yüksek harcamalı 8.822 müşteriye, alışverişlerinden sonraki 90 gün içinde ulaşın ve etkisini A/B testiyle ölçün.
-2. **Geç teslimatı yorum puanı için düzeltin,** müşteri tutma planı olarak değil. 4 gün ve üzeri gecikecek siparişlerden başlayın; bu grupta yorumların çoğu 1-2 yıldız.
+1. **Yeni ve yüksek harcamalı müşteriler için geri kazanım kampanyası yapılmalı.** Bu segmentteki 8.822 müşteriye alışverişlerinden sonraki 90 gün içinde ulaşılmalı ve etki A/B testiyle ölçülmeli.
+2. **Geç teslimat, yorum puanlarını korumak için azaltılmalı** ve müşteri tutma bütçesinden ayrı planlanmalı. Öncelik, 4 gün ve üzeri gecikme riski taşıyan siparişlerde olmalı; bu grupta yorumların çoğu 1-2 yıldız.
 
 ## Panel
 
@@ -80,11 +80,11 @@ Yıldız şema üzerine kurulu iki sayfalık Power BI raporu: ortada siparişler
 
 Her adımın kararları ve sonuçları: [bulgular.md](bulgular.md).
 
-**Neden standart RFM puanı değil?** Müşterilerin %97'sinin tek siparişi var. Sipariş sayısına göre beş eşit gruba bölünce aynı davranan müşteriler farklı puan alıyor. Bu yüzden segmentlerde "geri geldi / gelmedi" bilgisi kullanıldı.
+**Segmentasyon yöntemi.** Standart RFM puanlaması denendi ve elendi: müşterilerin %97'sinin tek siparişi olduğu için sipariş sayısına göre beş eşit gruba bölündüğünde aynı davranan müşteriler farklı puan alıyor. Segmentlerde bunun yerine müşterinin geri gelip gelmediği kullanıldı.
 
 ## Nasıl çalıştırılır?
 
-1. Veri setini Kaggle'dan indirip `data/` klasörüne koyun.
+1. Veri setini Kaggle'dan indirip `data/` klasörüne yerleştirin.
 2. PostgreSQL'de `sql/01_tablolar.sql` dosyasını çalıştırın.
 3. Proje klasöründe: `psql -d bootcamp -f sql/01b_csv_yukle.sql`
 4. 02'den 07'ye kadar olan dosyaları sırayla çalıştırın.

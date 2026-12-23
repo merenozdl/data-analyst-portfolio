@@ -2,7 +2,7 @@
 
 Mehmet Eren Özdil · [GitHub](https://github.com/merenozdl)
 
-Data analysis projects that start from a business question and end with a recommendation. Each project folder has an English and a Turkish README.
+This portfolio presents data analysis projects that take a business question from raw data to a recommendation. Each project folder contains its code, results and a README in English and Turkish.
 
 | # | Project | What it covers | Status |
 | --- | --- | --- | --- |
@@ -16,4 +16,4 @@ Data analysis projects that start from a business question and end with a recomm
 
 ---
 
-*Türkçe:* Bir iş sorusuyla başlayıp öneriyle biten veri analizi projeleri. Her projenin Türkçe README'si proje klasöründe.
+*Türkçe:* Bu portföy, bir iş sorusunu ham veriden öneriye taşıyan veri analizi projelerinden oluşur. Her proje klasöründe kod, sonuçlar ve Türkçe README yer alır.
