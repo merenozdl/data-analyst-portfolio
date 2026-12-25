@@ -2,7 +2,9 @@
 
 # Fraud detection: which alerts are worth reviewing?
 
-**Main finding:** The existing system catches only 16 of 8,213 fraudulent transactions. Three simple SQL rules raise that to 4,041. A machine learning model then **saves the same share of the money with 165 alerts a day instead of 422.**
+**Main finding:** The existing system catches only 16 of 8,213 fraudulent transactions. Three simple SQL rules raise that to 4,041. In the test period, a machine learning model **saves the same share of the money with 165 alerts a day instead of 422.**
+
+*This study uses a synthetic dataset (PaySim).*
 
 ![Money saved by number of daily alerts](alert_capacity.png)
 
@@ -20,13 +22,13 @@
 
 ## Key findings
 
-**1. Fraud appears in only two transaction types.** The 3.6 million transactions other than transfers and cash-outs contain no fraud at all. The analysis is limited to these two types.
+**1. Fraud appears in only two transaction types.** The 3.6 million transactions other than transfers and cash-outs contain no fraud at all. The analysis is therefore limited to these two types.
 
 **2. The balance columns leak the answer.** A rule for "transactions that empty the account" catches 97.6% of fraud without a single false alarm. That is not realistic: in 90% of normal transactions the balance is zero or lower than the amount. The balances reflect how the simulation was built rather than real behaviour, so neither the rules nor the model use them. The creators of the dataset also advise against using these columns.
 
 **3. Night-time risk is not caused by more fraud.** The number of fraudulent transactions is similar at every hour. Between 02:00 and 07:59 normal activity drops, which raises the share of fraud to 27.8%.
 
-**4. The three rules complement each other.** Together they catch half of the fraudulent transactions.
+**4. The three rules complement each other.** Together they catch about half of the fraudulent transactions.
 
 | Rule | Alerts | Caught | Precision | Recall |
 | --- | --- | --- | --- | --- |
@@ -36,9 +38,9 @@
 | Cash-out of 1 million or more | 1,648 | 1,345 | 81.6% | 16.4% |
 | **At least one of the three rules** | **26,592** | **4,041** | **15.2%** | **49.2%** |
 
-*Precision: share of alerts that are correct. Recall: share of fraud that is caught.*
+*Precision: share of alerts that are actual fraud. Recall: share of fraudulent transactions that are caught.*
 
-**5. With the same number of alerts, the model beats the rules.** The model learned from the first 12 days and was tested on days 16–31. Every method was given 6,727 alerts.
+**5. With the same number of alerts, the model beats the rules.** The model was trained on the first 12 days and tested on days 16–31. For a fair comparison, all methods were measured at the same number of alerts (6,727).
 
 | Method | Precision | Events caught | Money saved |
 | --- | --- | --- | --- |
@@ -50,7 +52,7 @@
 
 ![Precision and recall](precision_recall.png)
 
-**6. The right threshold depends on the cost of a review.** The dataset does not include this cost, so three assumptions were tested. The threshold was chosen on a separate period (days 13–15), not on the test period.
+**6. The right threshold depends on the cost of a review.** The dataset does not include this cost, so three assumptions were tested. The thresholds were chosen on days 13–15, which are kept separate from the test period, and then measured on the test period.
 
 | Cost of one review (assumed) | Alerts per day | Precision | Money saved |
 | --- | --- | --- | --- |
@@ -58,18 +60,34 @@
 | 5,000 | 399 | 38.7% | 94.9% |
 | 10,000 | 165 | 66.9% | 91.3% |
 
-These thresholds are not the best possible ones for the test period: daily volume falls from 178,000 to 32,000 transactions, so the same threshold produces fewer alerts. The threshold needs to be reset when transaction volume changes.
+The chosen thresholds proved too cautious for the test period. When daily volume falls from 178,000 to 32,000 transactions, there are fewer false alarms and reviewing more alerts becomes worthwhile. The threshold should therefore be reset whenever transaction volume changes.
 
 ## Recommendations
 
 1. **Put the three rules in place first.** They are quick to deploy, easy to explain and far more effective than the existing system.
-2. **Rank alerts by model score.** When the team starts with the riskiest transactions, it saves the same money with fewer reviews.
+2. **Rank alerts by model score.** Starting with the riskiest transactions saves the same amount with fewer reviews.
 3. **Set the threshold from the real review cost and team capacity,** and update it as transaction volume changes. The costs in the table only illustrate the method.
+
+## Dashboard
+
+A two-page Power BI report brings the results to decision makers.
+
+- **Fraud patterns and rules:** risk by hour and amount, with alerts, precision and recall for each rule
+- **Model and alert capacity:** money saved and events caught at a selected daily review capacity, method comparison, and alert threshold by review cost
+
+![Dashboard, page 1: fraud patterns and rules](dashboard_rules.png)
+
+![Dashboard, page 2: model and alert capacity](dashboard_model.png)
+
+*Number format follows Turkish settings: 49,2% means 49.2%, and 2.770.409 means 2,770,409.*
+
+Open [fraud_dashboard.pbix](fraud_dashboard.pbix) in Power BI Desktop. The summary data is inside the file, so no database connection is needed.
 
 ## Limits
 
 - Because the data is synthetic, these rates cannot be carried over to a real institution. Real fraud, for example, is not spread this evenly over the day.
 - Normal activity is low for most of the test period, which raises the precision values. The comparison between methods was checked separately on busy and quiet days.
+- A rule that looks for a transfer and a cash-out of the same amount in the same hour reaches 98% precision. It was not used as an alert rule because this pattern reflects the regular structure of the simulation.
 - The rule thresholds were chosen by looking at the full dataset, which favours the rules in the comparison.
 - The full amount is assumed to be saved once an event is caught.
 - The simulation is assumed to start at midnight.
@@ -83,6 +101,8 @@ These thresholds are not the best possible ones for the test period: daily volum
 | Feature table for the rules and the model | [04](sql/04_ozellikler.sql) |
 | Rule comparison | [05](sql/05_kurallar.sql) |
 | Model, alert threshold and cost | [notebook](fraud_modeli.ipynb) |
+| DAX measures and theme | [olculer.dax](powerbi/olculer.dax), [tema.json](powerbi/tema.json) |
+| Dashboard | [fraud_dashboard.pbix](fraud_dashboard.pbix) |
 
 Code comments and notebook notes are in Turkish.
 
@@ -93,7 +113,8 @@ Code comments and notebook notes are in Turkish.
 3. From the project folder: `psql -d bootcamp -f sql/01b_csv_yukle.sql`
 4. Run files 02 to 05 in order.
 5. `pip install -r requirements.txt`, then run `fraud_modeli.ipynb`. It asks for your PostgreSQL password.
+6. Open `fraud_dashboard.pbix`.
 
 ## Tools
 
-PostgreSQL (CTEs, FILTER, LATERAL) · DBeaver · Python (pandas, scikit-learn, matplotlib)
+PostgreSQL (CTEs, FILTER, LATERAL) · DBeaver · Python (pandas, scikit-learn, matplotlib) · Power BI (DAX)

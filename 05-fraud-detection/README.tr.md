@@ -2,7 +2,9 @@
 
 # Dolandırıcılık tespiti: hangi alarmlar incelenmeye değer?
 
-**Ana bulgu:** Mevcut sistem 8.213 dolandırıcılık işleminin yalnızca 16'sını yakalıyor. Üç basit SQL kuralı bu sayıyı 4.041'e çıkarıyor. Makine öğrenmesi modeli ise **kuralların kurtardığı parayı günde 422 yerine 165 alarmla** kurtarıyor.
+**Ana bulgu:** Mevcut sistem 8.213 dolandırıcılık işleminin yalnızca 16'sını yakalıyor. Üç basit SQL kuralı bu sayıyı 4.041'e çıkarıyor. Makine öğrenmesi modeli, test döneminde **kuralların kurtardığı parayı günde 422 yerine 165 alarmla** kurtarıyor.
+
+*Çalışma, sentetik bir veri setiyle (PaySim) yapılmıştır.*
 
 ![Günlük alarm sayısına göre kurtarılan para](alert_capacity.png)
 
@@ -20,13 +22,13 @@
 
 ## Ana bulgular
 
-**1. Dolandırıcılık yalnızca iki işlem türünde görülüyor.** Transfer ve nakit çekme dışındaki 3,6 milyon işlemde hiç dolandırıcılık yok. Analiz bu iki türle sınırlandı.
+**1. Dolandırıcılık yalnızca iki işlem türünde görülüyor.** Transfer ve nakit çekme dışındaki 3,6 milyon işlemde hiç dolandırıcılık bulunmuyor. Analiz bu nedenle iki türle sınırlandırıldı.
 
-**2. Bakiye sütunları veri sızıntısı içeriyor.** "Hesabın tamamını boşaltan işlem" kuralı dolandırıcılıkların %97,6'sını hiç yanlış alarm vermeden yakalıyor. Bu sonuç gerçekçi değil: normal işlemlerin %90'ında bakiye sıfır ya da tutarın altında. Bakiyeler gerçek davranışı değil simülasyonun üretim biçimini yansıttığı için ne kurallarda ne modelde kullanıldı. Veri setini hazırlayanlar da bu sütunların kullanılmamasını öneriyor.
+**2. Bakiye sütunları veri sızıntısı içeriyor.** "Hesabın tamamını boşaltan işlem" kuralı dolandırıcılıkların %97,6'sını hiç yanlış alarm vermeden yakalıyor. Bu sonuç gerçekçi değildir: normal işlemlerin %90'ında bakiye sıfır ya da işlem tutarının altındadır. Bakiyeler gerçek davranışı değil, simülasyonun üretim biçimini yansıttığı için kurallarda ve modelde kullanılmadı. Veri setini hazırlayanlar da bu sütunların kullanılmamasını öneriyor.
 
-**3. Gece riski artıran, dolandırıcılığın çoğalması değil.** Dolandırıcılık sayısı günün her saatinde benzer düzeyde. 02:00–07:59 arasında normal işlemler azaldığı için dolandırıcılığın payı %27,8'e çıkıyor.
+**3. Gece riskinin nedeni dolandırıcılığın artması değil, normal işlemlerin azalmasıdır.** Dolandırıcılık sayısı günün her saatinde benzer düzeydedir. 02:00–07:59 arasında normal işlemler azaldığı için dolandırıcılığın payı %27,8'e çıkıyor.
 
-**4. Üç kural birbirini tamamlıyor.** Birlikte dolandırıcılık işlemlerinin yarısını yakalıyor.
+**4. Üç kural birbirini tamamlıyor.** Kurallar birlikte uygulandığında dolandırıcılık işlemlerinin yaklaşık yarısını yakalıyor.
 
 | Kural | Alarm | Yakalanan | Precision | Recall |
 | --- | --- | --- | --- | --- |
@@ -36,9 +38,9 @@
 | 1 milyon ve üzeri nakit çekme | 1.648 | 1.345 | %81,6 | %16,4 |
 | **Üç kuraldan en az biri** | **26.592** | **4.041** | **%15,2** | **%49,2** |
 
-*Precision: alarmların yüzde kaçı doğru. Recall: dolandırıcılıkların yüzde kaçı yakalandı.*
+*Precision: alarmlar içinde gerçek dolandırıcılıkların payı. Recall: dolandırıcılık işlemleri içinde yakalananların payı.*
 
-**5. Model, aynı alarm sayısıyla kuralları geçiyor.** Model ilk 12 günden öğrendi, 16–31. günlerde sınandı ve her yönteme 6.727 alarm hakkı verildi.
+**5. Model, aynı alarm sayısıyla kuralları geçiyor.** Model ilk 12 günün verisiyle eğitildi ve 16–31. günlerde test edildi. Karşılaştırmanın adil olması için bütün yöntemler aynı sayıda alarmla (6.727) ölçüldü.
 
 | Yöntem | Precision | Yakalanan olay | Kurtarılan tutar |
 | --- | --- | --- | --- |
@@ -50,7 +52,7 @@
 
 ![Precision ve recall](precision_recall.png)
 
-**6. Doğru alarm sınırı inceleme maliyetine bağlı.** Veri setinde bu maliyet bulunmadığı için üç varsayım denendi. Sınır, testten ayrı bir dönemde (13–15. gün) seçildi.
+**6. Doğru alarm sınırı inceleme maliyetine bağlıdır.** Veri setinde bu maliyet bulunmadığı için üç varsayım denendi. Sınırlar, test döneminden ayrı tutulan 13–15. günlerde seçildi ve test döneminde ölçüldü.
 
 | Bir incelemenin maliyeti (varsayım) | Günlük alarm | Precision | Kurtarılan tutar |
 | --- | --- | --- | --- |
@@ -58,19 +60,33 @@
 | 5.000 | 399 | %38,7 | %94,9 |
 | 10.000 | 165 | %66,9 | %91,3 |
 
-Bu sınırlar test dönemi için en iyi nokta değildir: günlük işlem sayısı 178 binden 32 bine düştüğü için aynı sınır daha az alarm üretir. İşlem hacmi değiştiğinde sınır yeniden belirlenmelidir.
+Seçilen sınırlar test dönemi için fazla temkinli kaldı. Günlük işlem sayısı 178 binden 32 bine düştüğünde yanlış alarmlar azalıyor ve daha fazla alarmın incelenmesi kârlı hâle geliyor. Bu nedenle işlem hacmi değiştiğinde sınır yeniden belirlenmelidir.
 
 ## Öneriler
 
-1. **Üç kural hemen devreye alınmalı.** Uygulaması hızlı, açıklaması kolay ve mevcut sistemden çok daha etkili.
-2. **Alarmlar model puanına göre sıralanmalı.** Ekip en riskli işlemden başladığında aynı parayı daha az incelemeyle kurtarır.
-3. **Alarm sınırı, gerçek inceleme maliyeti ve ekip kapasitesiyle belirlenmeli,** işlem hacmi değiştikçe güncellenmeli. Tablodaki maliyetler yalnızca yöntemi gösterir.
+1. **Üç kural hemen devreye alınmalı.** Kurallar kısa sürede uygulanabilir, kolay açıklanır ve mevcut sistemden çok daha etkilidir.
+2. **Alarmlar model puanına göre sıralanmalı.** Ekip en riskli işlemden başladığında aynı tutar daha az incelemeyle kurtarılır.
+3. **Alarm sınırı, gerçek inceleme maliyeti ve ekip kapasitesiyle belirlenmeli** ve işlem hacmi değiştikçe güncellenmeli. Tablodaki maliyetler yalnızca yöntemi göstermek için kullanılmıştır.
+
+## Panel
+
+İki sayfalık Power BI raporu, analizin sonuçlarını karar vericiye taşır.
+
+- **Fraud patterns and rules:** saate ve tutara göre risk, her kuralın alarm sayısı, precision ve recall değerleri
+- **Model and alert capacity:** seçilen günlük inceleme kapasitesine göre kurtarılan para ve yakalanan olaylar, yöntem karşılaştırması, maliyete göre alarm sınırı
+
+![Panel, 1. sayfa: dolandırıcılık örüntüleri ve kurallar](dashboard_rules.png)
+
+![Panel, 2. sayfa: model ve alarm kapasitesi](dashboard_model.png)
+
+[fraud_dashboard.pbix](fraud_dashboard.pbix) dosyası Power BI Desktop ile açılır. Özet veriler dosyanın içindedir; veritabanı bağlantısı gerekmez.
 
 ## Sınırlar
 
 - Veri sentetik olduğu için oranlar gerçek bir kuruma doğrudan taşınamaz. Örneğin gerçek dolandırıcılık günün saatlerine bu kadar eşit dağılmaz.
-- Test döneminin büyük bölümünde normal işlem sayısı düşük. Bu, precision değerlerini yükseltir; yöntemler arasındaki karşılaştırma ise yoğun ve sakin günlerde ayrı ayrı doğrulandı.
-- Kuralların sınırları verinin tamamına bakılarak seçildi; bu durum karşılaştırmada kuralların lehine.
+- Test döneminin büyük bölümünde normal işlem sayısı düşüktür. Bu durum precision değerlerini yükseltir; yöntemler arasındaki karşılaştırma ise yoğun ve sakin günlerde ayrı ayrı doğrulandı.
+- Aynı saatte aynı tutarla yapılan transfer ve nakit çekmeyi arayan bir kural %98 precision sağlar. Bu örüntü simülasyonun düzenli yapısından kaynaklandığı için alarm kuralı olarak kullanılmadı.
+- Kuralların sınırları verinin tamamına bakılarak seçildi; bu durum karşılaştırmada kuralların lehinedir.
 - Yakalanan bir olayda paranın tamamının kurtarıldığı varsayıldı.
 - Simülasyonun gece yarısı başladığı varsayıldı.
 
@@ -83,6 +99,8 @@ Bu sınırlar test dönemi için en iyi nokta değildir: günlük işlem sayıs�
 | Kurallar ve model için özellik tablosu | [04](sql/04_ozellikler.sql) |
 | Kuralların karşılaştırılması | [05](sql/05_kurallar.sql) |
 | Model, alarm sınırı ve maliyet | [notebook](fraud_modeli.ipynb) |
+| DAX ölçüleri ve tema | [olculer.dax](powerbi/olculer.dax), [tema.json](powerbi/tema.json) |
+| Panel | [fraud_dashboard.pbix](fraud_dashboard.pbix) |
 
 ## Nasıl çalıştırılır?
 
@@ -91,7 +109,8 @@ Bu sınırlar test dönemi için en iyi nokta değildir: günlük işlem sayıs�
 3. Proje klasöründe: `psql -d bootcamp -f sql/01b_csv_yukle.sql`
 4. 02'den 05'e kadar olan dosyaları sırayla çalıştırın.
 5. `pip install -r requirements.txt`, ardından `fraud_modeli.ipynb` dosyasını çalıştırın. PostgreSQL şifrenizi sorar.
+6. `fraud_dashboard.pbix` dosyasını açın.
 
 ## Araçlar
 
-PostgreSQL (CTE, FILTER, LATERAL) · DBeaver · Python (pandas, scikit-learn, matplotlib)
+PostgreSQL (CTE, FILTER, LATERAL) · DBeaver · Python (pandas, scikit-learn, matplotlib) · Power BI (DAX)

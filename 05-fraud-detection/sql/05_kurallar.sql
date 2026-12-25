@@ -1,7 +1,9 @@
 -- Kuralların karşılaştırılması
--- precision: verilen alarmların yüzde kaçı gerçekten dolandırıcılık?
--- recall   : dolandırıcılıkların yüzde kaçı yakalandı?
--- tutar    : dolandırıcılık işlemlerinin toplam tutarının yüzde kaçı yakalandı?
+-- Kuralların sınırları keşif bulgularına dayanır (03_kesif.sql: 2, 4 ve 5. sorgular).
+-- precision: alarmlar içinde gerçek dolandırıcılıkların payı
+-- recall   : dolandırıcılık işlemleri içinde yakalananların payı
+-- tutar    : dolandırıcılık işlemlerinin toplam tutarı içinde yakalananların payı
+-- Kaçırılan işlemler de paydada kalmalıdır; bu nedenle alarm koşulu WHERE yerine FILTER ile verilir.
 WITH kurallar AS (
     SELECT isfraud,
            amount,

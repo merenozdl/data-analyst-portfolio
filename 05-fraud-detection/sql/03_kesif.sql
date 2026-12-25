@@ -1,4 +1,4 @@
--- Keşif: dolandırıcılık hangi işlemlerde yoğunlaşıyor?
+-- Keşif: dolandırıcılığın hangi işlemlerde yoğunlaştığının incelenmesi
 
 
 -- 1) İşlem türü

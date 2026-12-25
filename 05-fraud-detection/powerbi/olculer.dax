@@ -1,0 +1,100 @@
+// Dolandırıcılık paneli: DAX ölçüleri
+
+DEFINE
+    /// Transfer ve nakit çekme işlemlerinin sayısı
+    MEASURE activity[Transactions] = SUM ( activity[tx_count] )
+
+    /// Dolandırıcılık olduğu bilinen işlemler
+    MEASURE activity[Fraud Transactions] = SUM ( activity[fraud_count] )
+
+    /// İşlemler içinde dolandırıcılığın payı
+    MEASURE activity[Fraud Rate] = DIVIDE ( [Fraud Transactions], [Transactions] )
+
+    /// Seçili kuralın verdiği alarm sayısı
+    MEASURE rules[Alerts] =
+        SWITCH (
+            SELECTEDVALUE ( rules[rule_id] ),
+            0, SUM ( activity[flagged_count] ),
+            1, CALCULATE ( [Transactions], KEEPFILTERS ( activity[rule_night] = 1 ) ),
+            2, CALCULATE ( [Transactions], KEEPFILTERS ( activity[rule_new_recipient] = 1 ) ),
+            3, CALCULATE ( [Transactions], KEEPFILTERS ( activity[rule_cash_out] = 1 ) ),
+            4, CALCULATE ( [Transactions], KEEPFILTERS ( activity[any_rule] = 1 ) )
+        )
+
+    /// Alarmlar içindeki gerçek dolandırıcılıklar.
+    /// Mevcut sistemin 16 alarmının tamamı doğru olduğu için alarm sayısı doğrudan kullanılır
+    MEASURE rules[Caught] =
+        SWITCH (
+            SELECTEDVALUE ( rules[rule_id] ),
+            0, SUM ( activity[flagged_count] ),
+            1, CALCULATE ( [Fraud Transactions], KEEPFILTERS ( activity[rule_night] = 1 ) ),
+            2, CALCULATE ( [Fraud Transactions], KEEPFILTERS ( activity[rule_new_recipient] = 1 ) ),
+            3, CALCULATE ( [Fraud Transactions], KEEPFILTERS ( activity[rule_cash_out] = 1 ) ),
+            4, CALCULATE ( [Fraud Transactions], KEEPFILTERS ( activity[any_rule] = 1 ) )
+        )
+
+    /// Alarmlar içinde gerçek dolandırıcılıkların payı
+    MEASURE rules[Precision] = DIVIDE ( [Caught], [Alerts] )
+
+    /// Dolandırıcılık işlemleri içinde yakalananların payı
+    MEASURE rules[Recall] = DIVIDE ( [Caught], [Fraud Transactions] )
+
+    /// Kartta gösterilen değer: mevcut sistemin recall oranı
+    MEASURE rules[Existing System Recall] = CALCULATE ( [Recall], rules[rule_id] = 0 )
+
+    /// Kartta gösterilen değer: üç kuralın birlikte recall oranı
+    MEASURE rules[Three Rules Recall] = CALCULATE ( [Recall], rules[rule_id] = 4 )
+
+    /// Test döneminde yakalanan olayların payı (Python çıktısı)
+    MEASURE methods[Events Caught] = AVERAGE ( methods[events_value] )
+
+    /// Test döneminde kurtarılan paranın payı (Python çıktısı)
+    MEASURE methods[Money Saved] = AVERAGE ( methods[money_value] )
+
+    /// Günlük alarm sayısına göre modelin kurtardığı para
+    MEASURE alert_curve[Money saved (model)] = AVERAGE ( alert_curve[money_value] )
+
+    /// Günlük alarm sayısına göre modelin yakaladığı olaylar
+    MEASURE alert_curve[Events caught (model)] = AVERAGE ( alert_curve[events_value] )
+
+    /// Karşılaştırma çizgisi: üç kuralın günde 422 alarmla kurtardığı para
+    MEASURE alert_curve[Money saved (three rules, 422 alerts)] = CALCULATE ( [Money Saved], ALL ( methods ), methods[method_order] = 1 )
+
+    /// Seçilen günlük kapasite. Seçim yapılmadığında modelin kurallarla aynı tutarı kurtardığı 165 kullanılır
+    MEASURE capacity[Alerts per Day] = SELECTEDVALUE ( capacity[alerts_per_day], 165 )
+
+    /// Seçilen kapasitede kurtarılan para
+    MEASURE capacity[Money Saved at Capacity] =
+        VAR secilen = [Alerts per Day]
+        RETURN
+            CALCULATE ( [Money saved (model)], ALL ( alert_curve ), alert_curve[alerts_per_day] = secilen )
+
+    /// Seçilen kapasitede yakalanan olaylar
+    MEASURE capacity[Events Caught at Capacity] =
+        VAR secilen = [Alerts per Day]
+        RETURN
+            CALCULATE ( [Events caught (model)], ALL ( alert_curve ), alert_curve[alerts_per_day] = secilen )
+
+    /// Seçilen kapasitede doğru alarmların payı
+    MEASURE capacity[Precision at Capacity] =
+        VAR secilen = [Alerts per Day]
+        RETURN
+            CALCULATE ( AVERAGE ( alert_curve[precision_value] ), ALL ( alert_curve ), alert_curve[alerts_per_day] = secilen )
+
+    /// Maliyete göre seçilen sınırın test döneminde ürettiği günlük alarm
+    MEASURE review_costs[Threshold Alerts] = AVERAGE ( review_costs[threshold_alerts] )
+
+    /// Bu sınırda doğru alarmların payı
+    MEASURE review_costs[Threshold Precision] = AVERAGE ( review_costs[precision_value] )
+
+    /// Bu sınırda kurtarılan paranın payı
+    MEASURE review_costs[Threshold Money Saved] = AVERAGE ( review_costs[money_value] )
+
+EVALUATE
+    ROW (
+        "Transactions", [Transactions],
+        "Fraud", [Fraud Transactions],
+        "Existing system", [Existing System Recall],
+        "Three rules", [Three Rules Recall],
+        "Money saved at 165 alerts", [Money Saved at Capacity]
+    )
