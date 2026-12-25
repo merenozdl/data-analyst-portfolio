@@ -10,9 +10,9 @@ This portfolio presents data analysis projects that take a business question fro
 | 02 | [Olist: customer retention in e-commerce](02-ecommerce-olist/README.md) | PostgreSQL data model, quality checks, cohort analysis, customer segments, delivery analysis and a Power BI dashboard on 96,203 orders | Done |
 | 03 | Bank customer churn | Churn prediction and campaign cost-benefit | Planned |
 | 04 | Süper Lig analytics | Data collection, SQL metrics, interactive report | Planned |
-| 05 | Fraud detection | Rule-based detection, precision and recall, alert cost | Planned |
+| 05 | [Fraud detection](05-fraud-detection/README.md) | Leakage check, SQL rules against a machine learning model, alert threshold and review cost on 6.36 million synthetic transactions | In progress |
 
-**Tools:** Python (pandas, SciPy, statsmodels, matplotlib) · PostgreSQL · Power BI (star schema, DAX) · Git
+**Tools:** Python (pandas, SciPy, statsmodels, scikit-learn, matplotlib) · PostgreSQL · Power BI (star schema, DAX) · Git
 
 ---
 

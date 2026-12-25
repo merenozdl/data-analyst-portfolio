@@ -1,0 +1,5 @@
+# Ham veri ve bağlantı bilgileri depoya eklenmez
+data/
+*.csv
+.env
+.ipynb_checkpoints/
