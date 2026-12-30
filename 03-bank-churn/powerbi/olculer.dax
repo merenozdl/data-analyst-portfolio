@@ -1,0 +1,86 @@
+// Müşteri kaybı paneli: DAX ölçüleri
+
+DEFINE
+    /// Müşteri sayısı
+    MEASURE customer_groups[Customers] = SUM ( customer_groups[customer_count] )
+
+    /// Kartını kapatan müşteriler
+    MEASURE customer_groups[Customers Who Left] = SUM ( customer_groups[left_count] )
+
+    /// Müşteriler içinde ayrılanların payı
+    MEASURE customer_groups[Churn Rate] = DIVIDE ( [Customers Who Left], [Customers] )
+
+    /// Kartta gösterilen değer: yılda en çok 60 işlem yapan müşterilerde kayıp oranı
+    MEASURE customer_groups[Churn Rate, Low Activity] = CALCULATE ( [Churn Rate], customer_groups[transaction_order] <= 2 )
+
+    /// Aranan ve ayrılacak olan müşterilerden kalmaya ikna edilenlerin payı (varsayım)
+    MEASURE persuasion[Persuasion Rate] = SELECTEDVALUE ( persuasion[persuasion_rate], 0.25 )
+
+    /// Bir arama ve teklifin maliyeti (varsayım)
+    MEASURE call_cost[Cost per Call] = SELECTEDVALUE ( call_cost[cost_per_call], 25 )
+
+    /// Elde tutulan bir müşterinin yıllık değeri (varsayım)
+    MEASURE customer_value[Yearly Value] = SELECTEDVALUE ( customer_value[yearly_value], 300 )
+
+    /// Bir müşterinin aranmaya değer olduğu en düşük ayrılma riski
+    MEASURE call_lists[Break-even Risk] = DIVIDE ( [Cost per Call], [Persuasion Rate] * [Yearly Value] )
+
+    /// Seçili listede aranan müşteri sayısı. Model listelerinde yalnızca riski başabaş noktasının üzerindeki müşteriler yer alır
+    MEASURE call_lists[Called] =
+        VAR sinir = [Break-even Risk]
+        RETURN
+            SWITCH (
+                SELECTEDVALUE ( call_lists[list_id] ),
+                1, CALCULATE ( COUNTROWS ( scored ), scored[version_order] = 1 ),
+                2, CALCULATE ( COUNTROWS ( scored ), scored[version_order] = 2, scored[probability] >= sinir ),
+                3, CALCULATE ( COUNTROWS ( scored ), scored[version_order] = 1, scored[probability] >= sinir )
+            ) + 0
+
+    /// Arananlar içinde gerçekten ayrılacak olan müşteriler
+    MEASURE call_lists[Reached] =
+        VAR sinir = [Break-even Risk]
+        RETURN
+            SWITCH (
+                SELECTEDVALUE ( call_lists[list_id] ),
+                1, CALCULATE ( SUM ( scored[left_flag] ), scored[version_order] = 1 ),
+                2, CALCULATE ( SUM ( scored[left_flag] ), scored[version_order] = 2, scored[probability] >= sinir ),
+                3, CALCULATE ( SUM ( scored[left_flag] ), scored[version_order] = 1, scored[probability] >= sinir )
+            ) + 0
+
+    /// Elde tutulan değer eksi arama maliyeti
+    MEASURE call_lists[Net Gain] = [Reached] * [Persuasion Rate] * [Yearly Value] - [Called] * [Cost per Call]
+
+    /// Kartta gösterilen değer: herkesi aramanın sonucu
+    MEASURE call_lists[Net Gain, Call Everyone] = CALCULATE ( [Net Gain], call_lists[list_id] = 1 )
+
+    /// Kartta gösterilen değer: temkinli modelin sonucu
+    MEASURE call_lists[Net Gain, Early Signals] = CALCULATE ( [Net Gain], call_lists[list_id] = 2 )
+
+    /// Kartta gösterilen değer: tüm davranış bilgilerini kullanan modelin sonucu
+    MEASURE call_lists[Net Gain, All Behaviour] = CALCULATE ( [Net Gain], call_lists[list_id] = 3 )
+
+    /// Riske göre sıralı aramada net kazanç, tüm davranış bilgileriyle
+    MEASURE call_points[All behaviour (best case)] =
+        VAR called = MAX ( call_points[customers_called] )
+        VAR reached =
+            CALCULATE ( SUM ( scored[left_flag] ), scored[version_order] = 1, scored[risk_rank] <= called )
+        RETURN
+            reached * [Persuasion Rate] * [Yearly Value] - called * [Cost per Call]
+
+    /// Riske göre sıralı aramada net kazanç, yalnızca erken sinyallerle
+    MEASURE call_points[Early signals only (cautious case)] =
+        VAR called = MAX ( call_points[customers_called] )
+        VAR reached =
+            CALCULATE ( SUM ( scored[left_flag] ), scored[version_order] = 2, scored[risk_rank] <= called )
+        RETURN
+            reached * [Persuasion Rate] * [Yearly Value] - called * [Cost per Call]
+
+EVALUATE
+    ROW (
+        "Customers", [Customers],
+        "Churn rate", [Churn Rate],
+        "Break-even risk", [Break-even Risk],
+        "Call everyone", [Net Gain, Call Everyone],
+        "Early signals", [Net Gain, Early Signals],
+        "All behaviour", [Net Gain, All Behaviour]
+    )

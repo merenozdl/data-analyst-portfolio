@@ -1,0 +1,4 @@
+# Ham veri depoya eklenmez
+data/
+*.csv
+.ipynb_checkpoints/
